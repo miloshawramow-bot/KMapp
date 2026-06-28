@@ -1,0 +1,4188 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>KMapp</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  :root {
+    --navy: #0d2240;
+    --navy2: #162e52;
+    --blue: #1a4a8a;
+    --accent: #2e7dd1;
+    --gold: #c8a84b;
+    --light: #f0f4fa;
+    --white: #ffffff;
+    --text: #1a2a3a;
+    --muted: #6b7e96;
+    --border: #d0dcea;
+    --danger: #c0392b;
+  }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--light);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+    color: white;
+    padding: 14px 16px 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .logo-circle {
+    width: 40px; height: 40px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; font-weight: 900; color: var(--navy);
+    flex-shrink: 0;
+  }
+
+  .header-text h1 { font-size: 1rem; font-weight: 700; letter-spacing: 0.5px; }
+  .header-text p  { font-size: 0.65rem; color: #a0bcd8; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* TABS */
+  nav {
+    display: flex;
+    background: var(--navy2);
+    border-bottom: 2px solid var(--gold);
+  }
+
+  nav button {
+    flex: 1;
+    padding: 11px 4px;
+    background: none;
+    border: none;
+    color: #7a9cc0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    transition: color 0.2s, background 0.2s;
+    border-bottom: 3px solid transparent;
+  }
+
+  nav button .nav-icon { font-size: 1.1rem; }
+
+  nav button.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+    background: rgba(200,168,75,0.08);
+  }
+
+  /* SCREENS */
+  .screen { display: none; flex-direction: column; flex: 1; }
+  .screen.active { display: flex; }
+
+  /* ===== DOKUMENTI ===== */
+  #screen-docs { padding: 0; }
+
+  .doc-toolbar {
+    background: white;
+    padding: 10px 12px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .tb-btn {
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    color: var(--text);
+    font-weight: 600;
+    transition: background 0.15s;
+  }
+  .tb-btn:active { background: var(--border); }
+  .tb-btn.active-fmt { background: #cde; border-color: var(--accent); }
+
+  .tb-sep { width: 1px; background: var(--border); margin: 2px 2px; }
+
+  #doc-title {
+    width: 100%;
+    border: none;
+    border-bottom: 2px solid var(--border);
+    padding: 12px 16px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--navy);
+    background: white;
+    outline: none;
+    font-family: inherit;
+  }
+  #doc-title:focus { border-bottom-color: var(--accent); }
+
+  #doc-editor {
+    flex: 1;
+    min-height: 280px;
+    padding: 14px 16px;
+    font-size: 11pt;
+    font-family: Tahoma, sans-serif;
+    line-height: 1.7;
+    outline: none;
+    background: white;
+    overflow-y: auto;
+    color: var(--text);
+  }
+  #doc-editor:empty:before {
+    content: 'Počnite da kucate...';
+    color: #bbb;
+  }
+
+  .doc-actions {
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 10px 12px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-main {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: opacity 0.15s;
+  }
+  .btn-main:active { opacity: 0.8; }
+  .btn-save { background: var(--navy); color: white; }
+  .btn-viber { background: #7360f2; color: white; }
+  .btn-gmail { background: #ea4335; color: white; }
+
+  /* Saved docs list */
+  .saved-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+
+  .doc-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    transition: box-shadow 0.2s;
+  }
+  .doc-card:active { box-shadow: 0 0 0 2px var(--accent); }
+  .doc-card-icon { font-size: 1.4rem; }
+  .doc-card-info { flex: 1; }
+  .doc-card-title { font-weight: 700; font-size: 0.9rem; color: var(--navy); }
+  .doc-card-date  { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+  .doc-card-del   { color: var(--danger); font-size: 1.1rem; padding: 4px 8px; }
+
+  .new-doc-btn {
+    margin: 12px;
+    padding: 13px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  /* ===== PRAVNI AKTI ===== */
+  #screen-akti { padding: 0; }
+
+  .search-bar {
+    padding: 12px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0;
+  }
+
+  .search-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--light);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .search-wrap input {
+    flex: 1;
+    border: none;
+    background: none;
+    padding: 10px 0;
+    font-size: 0.9rem;
+    outline: none;
+    color: var(--text);
+  }
+
+  .search-icon { color: var(--muted); font-size: 1rem; }
+
+  .akti-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+
+  .akt-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 14px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    transition: box-shadow 0.2s;
+  }
+  .akt-card:active { box-shadow: 0 0 0 2px var(--accent); }
+
+  .akt-header { display: flex; align-items: flex-start; gap: 10px; }
+  .akt-badge {
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .badge-zakon    { background: #dbeafe; color: #1d4ed8; }
+  .badge-odluka   { background: #dcfce7; color: #166534; }
+  .badge-pravilnik{ background: #fef3c7; color: #92400e; }
+  .badge-uredba   { background: #f3e8ff; color: #7c3aed; }
+
+  .akt-title { font-weight: 700; font-size: 0.88rem; color: var(--navy); line-height: 1.4; }
+  .akt-meta  { font-size: 0.7rem; color: var(--muted); margin-top: 5px; }
+
+  .akt-detail {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .akt-detail.open { display: block; }
+
+  .akt-share {
+    display: flex; gap: 6px; margin-top: 10px;
+  }
+  .akt-share button {
+    flex: 1; padding: 7px; border: none; border-radius: 6px;
+    font-size: 0.75rem; font-weight: 700; cursor: pointer; color: white;
+  }
+  .sh-viber { background: #7360f2; }
+  .sh-gmail { background: #ea4335; }
+
+  /* ===== PODEŠAVANJA ===== */
+  #screen-podesavanja { padding: 16px 12px; gap: 12px; }
+
+  .settings-section {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .settings-title {
+    padding: 10px 14px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--light);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .settings-row {
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-row .s-icon { font-size: 1.1rem; width: 24px; text-align: center; }
+  .settings-row .s-label { flex: 1; }
+  .settings-row .s-val { color: var(--muted); font-size: 0.78rem; }
+
+  .about-box {
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    border-radius: 12px;
+    padding: 20px;
+    color: white;
+    text-align: center;
+  }
+  .about-box .logo-big {
+    width: 56px; height: 56px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; font-weight: 900; color: var(--navy);
+    margin: 0 auto 10px;
+  }
+  .about-box h2 { font-size: 1.1rem; margin-bottom: 4px; }
+  .about-box p  { font-size: 0.75rem; color: #a0bcd8; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+    background: #222; color: white;
+    padding: 10px 20px; border-radius: 20px;
+    font-size: 0.82rem; white-space: nowrap;
+    opacity: 0; transition: opacity 0.3s;
+    pointer-events: none; z-index: 999;
+  }
+  #toast.show { opacity: 1; }
+
+  /* MODAL */
+  .modal-bg {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55); z-index: 200;
+    align-items: flex-end; justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: white; border-radius: 18px 18px 0 0;
+    padding: 20px 16px 32px;
+    width: 100%; max-width: 480px;
+    max-height: 85vh; overflow-y: auto;
+  }
+  .modal h3 { font-size: 1rem; font-weight: 800; color: var(--navy); margin-bottom: 14px; }
+  .modal-close {
+    float: right; background: none; border: none;
+    font-size: 1.3rem; cursor: pointer; color: var(--muted); margin-top: -4px;
+  }
+  .modal-body { font-size:0.85rem; color:var(--text); line-height:1.6; }
+
+  .empty-state {
+    text-align: center; padding: 40px 20px; color: var(--muted);
+    font-size: 0.88rem; line-height: 1.8;
+  }
+  .empty-state .e-icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+  /* LINKOVI */
+  .link-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    text-decoration: none;
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    transition: box-shadow 0.2s, transform 0.1s;
+  }
+  .link-card:active { box-shadow: 0 0 0 2px var(--accent); transform: scale(0.99); }
+  .link-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .link-info { flex: 1; min-width: 0; }
+  .link-title { font-weight: 700; font-size: 0.88rem; color: var(--navy); }
+  .link-desc  { font-size: 0.72rem; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .link-url   { font-size: 0.68rem; color: var(--accent); margin-top: 3px; }
+  .link-arrow { font-size: 1.4rem; color: var(--border); font-weight: 300; }
+
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="data:image/png;base64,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" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--gold);" alt="KMapp">
+  <div class="header-text">
+    <h1>KMapp</h1>
+    <p>Komunalna milicija · Beograd</p>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="switchTab('docs')" id="tab-docs">
+    <span class="nav-icon">📝</span>Dokumenti
+  </button>
+  <button onclick="switchTab('akti')" id="tab-akti">
+    <span class="nav-icon">⚖️</span>Pravni akti
+  </button>
+  <button onclick="switchTab('linkovi')" id="tab-linkovi">
+    <span class="nav-icon">🔗</span>Linkovi
+  </button>
+  <button onclick="switchTab('podesavanja')" id="tab-podesavanja">
+    <span class="nav-icon">⚙️</span>Podešavanja
+  </button>
+  <button onclick="switchTab('informator')" id="tab-informator">
+    <span class="nav-icon">ℹ️</span>Informator
+  </button>
+</nav>
+
+<!-- ===== DOKUMENTI ===== -->
+<div class="screen active" id="screen-docs">
+  <div id="view-list">
+    <div style="display:flex; gap:8px; margin:12px 12px 0;">
+      <button class="new-doc-btn" onclick="newDoc()" style="margin:0; flex:1;">
+        ➕ Novi dokument
+      </button>
+      <button class="new-doc-btn" onclick="document.getElementById('word-import').click()" style="margin:0; flex:1; background:#1a6eb5;">
+        📂 Uvezi Word
+      </button>
+    </div>
+    <input type="file" id="word-import" accept=".doc,.docx" style="display:none" onchange="importWord(event)">
+    <div style="margin:8px 12px 0; padding:9px 12px; background:#e8f0fb; border-radius:8px; font-size:0.72rem; color:#1a4a8a; line-height:1.5;">
+      💡 Uvezite .doc ili .docx fajl — tekst će biti učitan u editor
+    </div>
+    <div class="saved-list" id="saved-list"></div>
+  </div>
+
+  <div id="view-editor" style="display:none; flex-direction:column; flex:1;">
+    <div class="doc-toolbar">
+      <button class="tb-btn" onclick="fmt('bold')"><b>B</b></button>
+      <button class="tb-btn" onclick="fmt('italic')"><i>I</i></button>
+      <button class="tb-btn" onclick="fmt('underline')"><u>U</u></button>
+      <div class="tb-sep"></div>
+      <button class="tb-btn" onclick="fmt('justifyLeft')">◀═</button>
+      <button class="tb-btn" onclick="fmt('justifyCenter')">═══</button>
+      <button class="tb-btn" onclick="fmt('justifyRight')">═▶</button>
+      <div class="tb-sep"></div>
+      <button class="tb-btn" onclick="fmt('insertUnorderedList')">• Lista</button>
+      <button class="tb-btn" onclick="backToList()">← Nazad</button>
+    </div>
+    <input type="text" id="doc-title" placeholder="Naziv dokumenta...">
+    <div id="doc-editor" contenteditable="true" spellcheck="true"></div>
+    <div class="doc-actions">
+      <button class="btn-main btn-save" onclick="saveDoc()">💾 Sačuvaj</button>
+      <button class="btn-main btn-viber" onclick="shareDoc('viber')">📲 Viber</button>
+      <button class="btn-main btn-gmail" onclick="shareDoc('gmail')">✉️ Gmail</button>
+    </div>
+    <div class="doc-actions" style="border-top:none; padding-top:0;">
+      <button class="btn-main btn-word" onclick="downloadDocx()" style="background:#1a6eb5;">📄 Preuzmi kao Word (.docx)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PRAVNI AKTI ===== -->
+<div class="screen" id="screen-akti">
+  <div class="search-bar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Pretraži akte, zakone, odluke..." oninput="filterAkti()">
+    </div>
+  </div>
+  <div class="akti-list" id="akti-list"></div>
+</div>
+
+<!-- ===== PODEŠAVANJA ===== -->
+<div class="screen" id="screen-podesavanja">
+  <div class="about-box">
+    <img src="data:image/png;base64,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" style="width:56px;height:56px;border-radius:50%;object-fit:cover;margin:0 auto 10px;display:block;border:2px solid var(--gold);" alt="KMapp">
+    <h2>KMapp</h2>
+    <p>Poslovna aplikacija za upravljanje dokumentima i pravnim aktima Grada Beograda</p>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Aplikacija</div>
+    <div class="settings-row">
+      <span class="s-icon">📱</span>
+      <span class="s-label">Verzija</span>
+      <span class="s-val">1.0.0</span>
+    </div>
+    <div class="settings-row">
+      <span class="s-icon">📂</span>
+      <span class="s-label">Sačuvani dokumenti</span>
+      <span class="s-val" id="doc-count">0</span>
+    </div>
+    <div class="settings-row">
+      <span class="s-icon">🏙️</span>
+      <span class="s-label">Grad</span>
+      <span class="s-val">Beograd</span>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Deljenje</div>
+    <div class="settings-row">
+      <span class="s-icon">📲</span>
+      <span class="s-label">Viber deljenje</span>
+      <span class="s-val">Aktivno</span>
+    </div>
+    <div class="settings-row">
+      <span class="s-icon">✉️</span>
+      <span class="s-label">Gmail deljenje</span>
+      <span class="s-val">Aktivno</span>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Podaci</div>
+    <div class="settings-row" onclick="clearAll()" style="cursor:pointer;">
+      <span class="s-icon">🗑️</span>
+      <span class="s-label" style="color:var(--danger)">Obriši sve dokumente</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LINKOVI ===== -->
+<div class="screen" id="screen-linkovi">
+  <div style="padding:14px 12px; display:flex; flex-direction:column; gap:10px; overflow-y:auto;">
+
+    <div style="font-size:0.7rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:4px 2px;">
+      Korisni sajtovi
+    </div>
+
+    <a href="https://a3.geosrbija.rs/" target="_blank" class="link-card">
+      <div class="link-icon" style="background:#e8f4e8;">🗺️</div>
+      <div class="link-info">
+        <div class="link-title">GeoSrbija</div>
+        <div class="link-desc">Geoportal prostornih podataka Republike Srbije</div>
+        <div class="link-url">a3.geosrbija.rs</div>
+      </div>
+      <div class="link-arrow">›</div>
+    </a>
+
+    <a href="https://apr.gov.rs/pocetna.3.html" target="_blank" class="link-card">
+      <div class="link-icon" style="background:#e8eef8;">🏛️</div>
+      <div class="link-info">
+        <div class="link-title">APR – Agencija za privredne registre</div>
+        <div class="link-desc">Registar privrednih subjekata, pretraga firmi</div>
+        <div class="link-url">apr.gov.rs</div>
+      </div>
+      <div class="link-arrow">›</div>
+    </a>
+
+    <a href="https://www.companywall.rs/" target="_blank" class="link-card">
+      <div class="link-icon" style="background:#fef6e8;">📊</div>
+      <div class="link-info">
+        <div class="link-title">CompanyWall</div>
+        <div class="link-desc">Finansijski podaci i bonitet privrednih subjekata</div>
+        <div class="link-url">companywall.rs</div>
+      </div>
+      <div class="link-arrow">›</div>
+    </a>
+
+    <a href="https://katastar.rgz.gov.rs/stambenezajednice/" target="_blank" class="link-card">
+      <div class="link-icon" style="background:#f0e8f8;">🏢</div>
+      <div class="link-info">
+        <div class="link-title">Katastар – Stambene zajednice</div>
+        <div class="link-desc">Registar stambenih zajednica RGZ</div>
+        <div class="link-url">katastar.rgz.gov.rs</div>
+      </div>
+      <div class="link-arrow">›</div>
+    </a>
+
+    <a href="https://usluge.pks.rs/portal/registar-upravnika-zgrada" target="_blank" class="link-card">
+      <div class="link-icon" style="background:#e8f8f0;">🔑</div>
+      <div class="link-info">
+        <div class="link-title">PKS – Registar upravnika zgrada</div>
+        <div class="link-desc">Privredna komora Srbije – pretraga upravnika</div>
+        <div class="link-url">usluge.pks.rs</div>
+      </div>
+      <div class="link-arrow">›</div>
+    </a>
+
+  </div>
+</div>
+
+<!-- MODAL za akt detalj -->
+<div class="modal-bg" id="modal-bg" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('modal-bg').classList.remove('open')">✕</button>
+    <h3 id="modal-title"></h3>
+    <div class="modal-body" id="modal-body"></div>
+    <a id="modal-official-link" href="#" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding:11px;background:#0d2240;color:white;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.85rem;">
+      🌐 Otvori na zvaničnom sajtu
+    </a>
+    <div class="akt-share" style="margin-top:8px">
+      <button class="sh-viber" onclick="shareAkt('viber')">📲 Podeli na Viber</button>
+      <button class="sh-gmail" onclick="shareAkt('gmail')">✉️ Pošalji na Gmail</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INFORMATOR ===== -->
+<div class="screen" id="screen-informator">
+  <div style="padding:14px 12px; display:flex; flex-direction:column; gap:10px; overflow-y:auto;">
+
+    <div style="font-size:0.7rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:4px 2px;">
+      Informator
+    </div>
+
+    <!-- ACCORDION: ŽUTE TRAKE -->
+    <div style="background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+      <div onclick="toggleAccordion('acc-zute')" style="background:linear-gradient(135deg,#f5c518,#e0a800);padding:13px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;">
+        <span style="font-size:1.4rem;">🚌</span>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:0.95rem;color:#1a1a00;">Žute trake – Beograd</div>
+          <div style="font-size:0.7rem;color:#5a4a00;margin-top:1px;">Zabrana saobraćaja i parking ograničenja</div>
+        </div>
+        <span id="acc-zute-arrow" style="font-size:1rem;color:#5a4a00;transition:transform 0.3s;">▼</span>
+      </div>
+      <div id="acc-zute" style="display:none;padding:14px 16px;display:none;flex-direction:column;gap:12px;">
+
+        <div>
+          <div style="font-size:0.68rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#c8a84b;border-bottom:2px solid #f5c518;padding-bottom:5px;margin-bottom:8px;">
+            🚫 Samo JGP – zabrana od 00 do 24 časa
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+            <thead><tr style="background:#fffbe6;"><th style="padding:7px 10px;text-align:left;color:#5a4a00;font-weight:700;border-bottom:1px solid #f0d060;">Ulica / Potez</th></tr></thead>
+            <tbody>
+              <tr style="border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Vasina ulica</td></tr>
+              <tr style="background:#fffdf0;border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Bulevar Mihajla Pupina</td></tr>
+              <tr style="border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Brankov most i Brankova</td></tr>
+              <tr style="background:#fffdf0;border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Kraljice Natalije</td></tr>
+              <tr style="border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Radnička</td></tr>
+              <tr style="background:#fffdf0;border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Bulevar vojvode Mišića</td></tr>
+              <tr style="border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Vijadukt za Banovo brdo</td></tr>
+              <tr style="background:#fffdf0;border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Kirovljeva</td></tr>
+              <tr style="border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Paštrovićeva</td></tr>
+              <tr style="background:#fffdf0;border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Visoka</td></tr>
+              <tr style="border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Kralja Milana</td></tr>
+              <tr style="background:#fffdf0;border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Terazije</td></tr>
+              <tr style="border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Kolarčeva</td></tr>
+              <tr style="background:#fffdf0;border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Svetogorska</td></tr>
+              <tr style="border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Braće Jugovića</td></tr>
+              <tr style="background:#fffdf0;border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Kraljice Marije</td></tr>
+              <tr><td style="padding:7px 10px;color:#2a3a4a;">Bulevar oslobođenja</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <div style="font-size:0.68rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#c8a84b;border-bottom:2px solid #f5c518;padding-bottom:5px;margin-bottom:8px;">
+            ⏰ Zabrana od 7–9 i od 14–18 časova
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+            <tbody>
+              <tr style="border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Bulevar despota Stefana</td></tr>
+              <tr style="background:#fffdf0;border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Sindjelićeva</td></tr>
+              <tr style="border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Bulevar Nikole Tesle</td></tr>
+              <tr style="background:#fffdf0;border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Vojislava Ilića</td></tr>
+              <tr style="border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Sarajevska</td></tr>
+              <tr style="background:#fffdf0;border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Hajduk Veljkov venac</td></tr>
+              <tr><td style="padding:7px 10px;color:#2a3a4a;">Balkanska</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <div style="font-size:0.68rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#c8a84b;border-bottom:2px solid #f5c518;padding-bottom:5px;margin-bottom:8px;">
+            🚋 Tramvajske baštice
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+            <tbody>
+              <tr style="border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Bebelova</td></tr>
+              <tr style="background:#fffdf0;border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Milentija Popovića</td></tr>
+              <tr style="border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Bulevar oslobođenja</td></tr>
+              <tr style="background:#fffdf0;border-bottom:1px solid #f5f0e0;"><td style="padding:7px 10px;color:#2a3a4a;">Požeska</td></tr>
+              <tr><td style="padding:7px 10px;color:#2a3a4a;">Beogradska</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ACCORDION: PEŠAČKE ZONE -->
+    <div style="background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+      <div onclick="toggleAccordion('acc-pesacke')" style="background:linear-gradient(135deg,#1a4a8a,#0d2240);padding:13px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;">
+        <span style="font-size:1.4rem;">🚶</span>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:0.95rem;color:white;">Pešačke zone – Beograd</div>
+          <div style="font-size:0.7rem;color:#a0bcd8;margin-top:1px;">Sl. list grada Beograda, br. 66/2017</div>
+        </div>
+        <span id="acc-pesacke-arrow" style="font-size:1rem;color:#a0bcd8;transition:transform 0.3s;">▼</span>
+      </div>
+      <div id="acc-pesacke" style="display:none;padding:14px 16px;flex-direction:column;gap:14px;">
+
+        <div>
+          <div style="font-size:0.68rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#1a4a8a;border-bottom:2px solid #1a4a8a;padding-bottom:5px;margin-bottom:8px;">
+            🏛️ Zona Knez Mihailove ulice
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+            <thead><tr style="background:#eef3fb;"><th style="padding:7px 10px;text-align:left;color:#0d2240;font-weight:700;border-bottom:1px solid #d0dcea;">Ulica / Potez</th></tr></thead>
+            <tbody>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Kneza Mihaila</td></tr>
+              <tr style="background:#f7f9fc;border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Sremska</td></tr>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Maršala Birjuzova (od Kosmajskog prolaza do Sremske)</td></tr>
+              <tr style="background:#f7f9fc;border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Kosmajski prolaz</td></tr>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Obilićev venac (od Carice Milice do Trga republike)</td></tr>
+              <tr style="background:#f7f9fc;border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Trg republike (od Vase Čarapića do Obilićevog venca)</td></tr>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Čika Ljubina</td></tr>
+              <tr style="background:#f7f9fc;border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Laze Pačua</td></tr>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Marka Leka</td></tr>
+              <tr style="background:#f7f9fc;border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Zmaj Jovina (od Obilićevog venca do Vase Čarapića)</td></tr>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Vuka Karadžića (od Studentskog trga do Cara Lazara)</td></tr>
+              <tr style="background:#f7f9fc;border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">1.300 kaplara</td></tr>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Uskočko sokače</td></tr>
+              <tr style="background:#f7f9fc;border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Kralja Petra Prvog (od Kosančićevog venca do Kneza Sime Markovića i od Gračaničke do k. br. 22)</td></tr>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Rajićeva (od Knez Mihailove do Gračaničke)</td></tr>
+              <tr style="background:#f7f9fc;border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Cara Lazara (od Vuka Karadžića do Rajićeve)</td></tr>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Nikole Spasića</td></tr>
+              <tr style="background:#f7f9fc;border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Uskočka</td></tr>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Delijska</td></tr>
+              <tr style="background:#f7f9fc;border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Đure Jakšića</td></tr>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Ivan Begova (od Gračaničke do Cara Lazara)</td></tr>
+              <tr><td style="padding:7px 10px;color:#2a3a4a;">Topličin venac (od Carice Milice do Obilićevog venca)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <div style="font-size:0.68rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#1a4a8a;border-bottom:2px solid #1a4a8a;padding-bottom:5px;margin-bottom:8px;">
+            🍷 Zona Skadarske ulice
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+            <tbody>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Skadarska (od Bul. despota Stefana do Strahinjića bana)</td></tr>
+              <tr style="background:#f7f9fc;border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Zetska</td></tr>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Simina (od Skadarske do Emilijana Josimovića)</td></tr>
+              <tr><td style="padding:7px 10px;color:#2a3a4a;">Gospodar Jevremova (od k. br. 56 do Skadarske)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <div style="font-size:0.68rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#1a4a8a;border-bottom:2px solid #1a4a8a;padding-bottom:5px;margin-bottom:8px;">
+            🏙️ Zona Magistratskog trga – Zemun
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+            <tbody>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Magistratski trg</td></tr>
+              <tr style="background:#f7f9fc;border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Gospodska</td></tr>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Veliki trg (od Gospodske do Zmaj Jovine)</td></tr>
+              <tr><td style="padding:7px 10px;color:#2a3a4a;">Masarikov trg (od javnog parkirališta do Gospodske)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <div style="font-size:0.68rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#1a4a8a;border-bottom:2px solid #1a4a8a;padding-bottom:5px;margin-bottom:8px;">
+            📍 Ostale ulice
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+            <tbody>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Zadarska</td></tr>
+              <tr style="background:#f7f9fc;border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Srebrenička</td></tr>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Nušićeva (od Terazija do Dečanske)</td></tr>
+              <tr style="background:#f7f9fc;border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Andrićev venac (od k. br. 6 do Kralja Milana)</td></tr>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Reljina</td></tr>
+              <tr style="background:#f7f9fc;border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Njegoševa (od Kralja Milana do Svetozara Markovića)</td></tr>
+              <tr style="border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Karađorđeva – prolaz od Travničke br. 2 do Karađorđeve br. 46 (Savski venac)</td></tr>
+              <tr style="background:#f7f9fc;border-bottom:1px solid #eef3fb;"><td style="padding:7px 10px;color:#2a3a4a;">Kej oslobođenja (od Karamatine do kraja uzvodno) – Zemun</td></tr>
+              <tr><td style="padding:7px 10px;color:#2a3a4a;">Karađorđeva – Lazarevac (od Branka Radičevića i Kralja Petra I do Dimitrija Tucovića i Dušana Nedeljkovića)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="background:#eef3fb;border-radius:8px;padding:11px 13px;font-size:0.75rem;color:#1a3a6a;line-height:1.6;">
+          <div style="font-weight:700;margin-bottom:4px;">📋 Napomene</div>
+          <div>• Komunalno održavanje: vozila do 3,5 t – od <b>01:00 do 07:00</b></div>
+          <div>• Snabdevanje: vozila do 3,5 t – od <b>00:00 do 09:00</b> (Lazarevac: 04:00–10:00)</div>
+          <div>• Vozila &gt;3,5 t samo uz poseban elaborat i saglasnost JP za upravljanje putevima</div>
+          <div>• Dozvole izdaje <b>Sekretarijat za saobraćaj</b></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===== STATE =====
+let docs = JSON.parse(localStorage.getItem('bk_docs') || '[]');
+let currentDocId = null;
+let currentAkt = null;
+
+// ===== UGRADJENI DOKUMENTI (uvek vidljivi, ne brišu se) =====
+const ugradeniDocs = [
+  {
+    id: 'template_sluzb_beleska',
+    title: 'Službena beleška',
+    date: '13.12.2025.',
+    icon: '📋',
+    content: `<div style="text-align:center;font-size:0.8rem;color:#555;margin-bottom:16px;">
+Република Србија<br>
+<b>Град Београд</b><br>
+Градска управа града Београда<br>
+Секретаријат за инспекцију, надзор и комуникацију<br>
+Сектор за послове комуналне милиције<br><br>
+Број: 357-177330/2025&nbsp;&nbsp;&nbsp;&nbsp;Датум: 13.12.2025.
+</div>
+<div style="text-align:center;font-weight:800;font-size:1rem;margin:18px 0 14px;letter-spacing:2px;">СЛУЖБЕНА БЕЛЕШКА</div>
+<p>Дана 13.12.2025. године у 22:50 часова у градској општини Града Београда - Чукарица ул. Петра Лековића броја 12. патрола комуналне милиције у саставу Аврамов Милош вођа патроле, члан патроле, а у вези ометања комуналног милиционара у примени овлашћења.</p>
+<br><br>
+<div style="text-align:right;">КОМУНАЛНИ МИЛИЦИОНАР:</div>
+<br>
+<div style="text-align:right;">Аврамов Милош<br>_________________________</div>
+<br>
+<div>КОМУНАЛНИ МИЛИЦИОНАР:</div>
+<div>________________________</div>`
+  },
+  {
+    id: 'template_foto_dok',
+    title: 'Фото документација',
+    date: '09.04.2026.',
+    icon: '📷',
+    content: `<div style="text-align:center;font-size:0.8rem;color:#555;margin-bottom:16px;">
+Република Србија<br>
+<b>Град Београд</b><br>
+Градска управа града Београда<br>
+Секретаријат за инспекцију, надзор и комуникацију<br>
+Сектор за послове Комуналне милиције<br><br>
+Број: 357-966/2026-ХТ-02&nbsp;&nbsp;&nbsp;&nbsp;Датум: 09.04.2026. године
+</div>
+<div style="text-align:center;font-weight:800;font-size:1rem;margin:18px 0 14px;letter-spacing:2px;">Ф О Т О&nbsp;&nbsp;Д О К У М Е Н Т А Ц И Ј А</div>
+<p><b>Ф-1</b> &nbsp;Приказује непрописно паркирано моторно возило на површини јавне намене улици - улица којом се крећу возила јавног превоза у улици Сарајевска бр. пп40 ГО Савски венац</p>
+<br>
+<p><b>Ф-2</b> &nbsp;Приказује регистрациону налепницу непрописно паркираног моторног возила</p>
+<br><br>
+<div style="text-align:right;">Комунални милиционар:</div>
+<br>
+<div style="text-align:right;">Милош Аврамов<br>__________________</div>`
+  }
+];
+
+// ===== ACCORDION =====
+function toggleAccordion(id) {
+  const panel = document.getElementById(id);
+  const arrow = document.getElementById(id + '-arrow');
+  const isOpen = panel.style.display === 'flex';
+  panel.style.display = isOpen ? 'none' : 'flex';
+  panel.style.flexDirection = 'column';
+  if (arrow) arrow.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+}
+
+// ===== TABS =====
+function switchTab(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'akti') renderAkti(aktiData);
+  if (name === 'podesavanja') updateSettings();
+}
+
+// ===== DOKUMENTI =====
+function newDoc() {
+  currentDocId = null;
+  document.getElementById('doc-title').value = '';
+  document.getElementById('doc-editor').innerHTML = '';
+  document.getElementById('view-list').style.display = 'none';
+  document.getElementById('view-editor').style.display = 'flex';
+  document.getElementById('doc-editor').focus();
+}
+
+function backToList() {
+  document.getElementById('view-editor').style.display = 'none';
+  document.getElementById('view-list').style.display = 'block';
+  renderDocs();
+}
+
+function saveDoc() {
+  const title = document.getElementById('doc-title').value.trim() || 'Bez naslova';
+  const content = document.getElementById('doc-editor').innerHTML;
+  const now = new Date().toLocaleDateString('sr-RS', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  if (currentDocId !== null) {
+    const idx = docs.findIndex(d => d.id === currentDocId);
+    if (idx > -1) { docs[idx].title = title; docs[idx].content = content; docs[idx].date = now; }
+  } else {
+    currentDocId = Date.now();
+    docs.unshift({ id: currentDocId, title, content, date: now });
+  }
+  localStorage.setItem('bk_docs', JSON.stringify(docs));
+  showToast('✅ Dokument sačuvan');
+}
+
+function loadDoc(id) {
+  const d = docs.find(x => x.id === id);
+  if (!d) return;
+  currentDocId = id;
+  document.getElementById('doc-title').value = d.title;
+  document.getElementById('doc-editor').innerHTML = d.content;
+  document.getElementById('view-list').style.display = 'none';
+  document.getElementById('view-editor').style.display = 'flex';
+}
+
+function deleteDoc(id, e) {
+  e.stopPropagation();
+  if (!confirm('Obrisati ovaj dokument?')) return;
+  docs = docs.filter(d => d.id !== id);
+  localStorage.setItem('bk_docs', JSON.stringify(docs));
+  renderDocs();
+}
+
+function renderDocs() {
+  const el = document.getElementById('saved-list');
+  let html = '';
+
+  // Ugradjeni dokumenti (uvek prikazani, ne mogu se brisati)
+  html += `<div style="font-size:0.68rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:4px 2px 2px;">Ugrađeni obrasci</div>`;
+  html += ugradeniDocs.map(d => `
+    <div class="doc-card" onclick="loadUgradeni('${d.id}')">
+      <span class="doc-card-icon">${d.icon}</span>
+      <div class="doc-card-info">
+        <div class="doc-card-title">${d.title}</div>
+        <div class="doc-card-date">${d.date}</div>
+      </div>
+      <span style="font-size:0.68rem;color:var(--accent);font-weight:700;padding:4px 6px;">OBRAZAC</span>
+    </div>
+  `).join('');
+
+  // Korisnicki dokumenti
+  if (docs.length) {
+    html += `<div style="font-size:0.68rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:8px 2px 2px;">Moji dokumenti</div>`;
+    html += docs.map(d => `
+      <div class="doc-card" onclick="loadDoc(${d.id})">
+        <span class="doc-card-icon">📝</span>
+        <div class="doc-card-info">
+          <div class="doc-card-title">${d.title}</div>
+          <div class="doc-card-date">${d.date}</div>
+        </div>
+        <span class="doc-card-del" onclick="deleteDoc(${d.id}, event)">🗑️</span>
+      </div>
+    `).join('');
+  }
+
+  el.innerHTML = html;
+}
+
+function loadUgradeni(id) {
+  const d = ugradeniDocs.find(x => x.id === id);
+  if (!d) return;
+  currentDocId = null; // tretiraj kao novi dok (da se sačuva kao kopija)
+  document.getElementById('doc-title').value = d.title;
+  document.getElementById('doc-editor').innerHTML = d.content;
+  document.getElementById('view-list').style.display = 'none';
+  document.getElementById('view-editor').style.display = 'flex';
+  showToast('📋 Obrazac otvoren – izmeni i sačuvaj kao novi dokument');
+}
+
+function shareDoc(via) {
+  const title = document.getElementById('doc-title').value.trim() || 'Dokument';
+  const text = document.getElementById('doc-editor').innerText.trim();
+  const full = `${title}\n\n${text}`;
+  if (via === 'viber') {
+    window.open('viber://forward?text=' + encodeURIComponent(full));
+  } else {
+    window.open('mailto:?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(full));
+  }
+}
+
+function fmt(cmd) { document.getElementById('doc-editor').focus(); document.execCommand(cmd, false, null); }
+
+function downloadDocx() {
+  const title = document.getElementById('doc-title').value.trim() || 'Dokument';
+  const content = document.getElementById('doc-editor').innerHTML;
+
+  // Build a proper Word-compatible HTML document
+  const htmlContent = `
+    <html xmlns:o='urn:schemas-microsoft-com:office:office'
+          xmlns:w='urn:schemas-microsoft-com:office:word'
+          xmlns='http://www.w3.org/TR/REC-html40'>
+    <head>
+      <meta charset='utf-8'>
+      <title>${title}</title>
+      <!--[if gte mso 9]>
+      <xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml>
+      <![endif]-->
+      <style>
+        body { font-family: 'Times New Roman', serif; font-size: 12pt; margin: 2cm; }
+        h1 { font-size: 16pt; font-weight: bold; }
+        p { line-height: 1.5; }
+      </style>
+    </head>
+    <body>
+      <h1>${title}</h1>
+      ${content}
+    </body>
+    </html>`;
+
+  const blob = new Blob(['\ufeff', htmlContent], {
+    type: 'application/msword'
+  });
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = title.replace(/[^a-zA-Z0-9_\-čćšđžČĆŠĐŽ ]/g, '') + '.doc';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('📄 Dokument preuzet!');
+}
+
+// ===== PRAVNI AKTI =====
+const aktiData = [
+  // ZAKONI
+  { id:1, tip:'zakon', naziv:'Zakon o komunalnoj miliciji', broj:'Sl. glasnik RS, br. 49/19', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim zakonom uređuju se osnivanje, organizacija, ovlašćenja, kontrola rada i druga pitanja od značaja za komunalnu miliciju.
+
+Član 2
+Komunalna milicija je organ jedinice lokalne samouprave koji obavlja poslove zaštite i unapređenja komunalnog i drugog reda od značaja za funkcionisanje komunalne delatnosti i nesmetano odvijanje života građana.
+
+Član 3
+Komunalnu miliciju može osnovati skupština jedinice lokalne samouprave.
+Komunalnu miliciju čine komunalni milicionari i rukovodeći komunalni milicionari.
+
+II POSLOVI KOMUNALNE MILICIJE
+
+Član 4
+Komunalna milicija obavlja sledeće poslove:
+1. nadzor nad primenom propisa kojima se uređuje komunalni red;
+2. obezbeđuje zaštitu i održava red u korišćenju zemljišta, javnih površina, lokalnih puteva i ulica;
+3. nadzor nad primenom propisa kojima se uređuju pitanja koja su od neposrednog uticaja na svakodnevni život građana;
+4. vrši kontrolu radnog vremena subjekata koji pružaju komunalne i druge usluge;
+5. pružanje pomoći ovlašćenim organizacijama;
+6. regulisanje saobraćaja u skladu sa ovim zakonom.
+
+III OVLAŠĆENJA
+
+Član 5
+Komunalni milicionar u obavljanju poslova primenjuje sledeća ovlašćenja:
+1. upozorenje;
+2. naredba;
+3. legitimisanje;
+4. privremeno zadržavanje lica;
+5. privremeno oduzimanje predmeta;
+6. pregled lica i predmeta;
+7. upotreba fizičke sile;
+8. upotreba sredstava za vezivanje;
+9. snimanje na javnom mestu;
+10. podnošenje zahteva za pokretanje prekršajnog postupka;
+11. izdavanje prekršajnog naloga.
+
+Član 6
+Komunalni milicionar legitimiše lice radi utvrđivanja identiteta ako postoji osnov sumnje da je to lice izvršilo prekršaj ili krivično delo.
+
+Član 7
+Komunalni milicionar može privremeno zadržati lice koje je zatečeno u izvršenju prekršaja ili krivičnog dela, radi predaje policijskom službeniku, i to najduže do dolaska policijskog službenika.
+
+Član 8
+Komunalni milicionar može privremeno oduzeti predmete koji su upotrebljeni ili su bili namenjeni izvršenju prekršaja, kao i predmete koji su nastali izvršenjem prekršaja.
+
+Član 9
+Komunalni milicionar može upotrebiti fizičku silu i sredstva za vezivanje isključivo u slučajevima kada je to neophodno radi:
+1. savladavanja otpora lica;
+2. sprečavanja bekstva lica;
+3. zaštite sebe ili drugog lica od napada.
+
+IV UNIFORMA I LEGITIMACIJA
+
+Član 10
+Komunalni milicionar nosi uniformu propisanu aktom skupštine jedinice lokalne samouprave.
+Komunalni milicionar je dužan da pre primene ovlašćenja pokaže legitimaciju i saopšti ime i prezime.
+
+V KONTROLA
+
+Član 11
+Skupština jedinice lokalne samouprave vrši kontrolu rada komunalne milicije.
+Lice ovlašćeno za unutrašnju kontrolu postupa po pritužbama građana.
+
+Član 12
+Svako lice može podneti pritužbu komunalnoj miliciji ako smatra da su mu primenom ovlašćenja povređena prava.
+Pritužba se podnosi u roku od 30 dana od dana kada je do navodne povrede prava došlo.
+Na pritužbu se odgovara u roku od 15 dana od dana prijema.
+
+VI KAZNENE ODREDBE
+
+Član 13
+Novčanom kaznom od 50.000 do 150.000 dinara kazniće se za prekršaj fizičko lice koje:
+1. ometa komunalnog milicionara u vršenju poslova;
+2. ne postupi po naredbi komunalnog milicionara;
+3. ne pokaže identifikacioni dokument na zahtev komunalnog milicionara.
+
+VII ZAVRŠNE ODREDBE
+
+Član 14
+Ovaj zakon stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:2, tip:'zakon', naziv:'Zakon o policiji', broj:'Sl. glasnik RS, br. 6/16, 24/18 i 87/18', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim zakonom uređuju se organizacija i nadležnost policije, policijski poslovi i ovlašćenja, prava i dužnosti policijskih službenika, unutrašnja kontrola i nadzor nad radom policije.
+
+Član 2
+Policija je organ državne uprave u sastavu ministarstva nadležnog za unutrašnje poslove.
+Policija štiti bezbednost građana i imovine, sprečava, otkriva i istražuje krivična dela i prekršaje.
+
+II POLICIJSKI POSLOVI
+
+Član 3
+Policija obavlja sledeće policijske poslove:
+1. zaštita bezbednosti lica i imovine;
+2. sprečavanje, otkrivanje i rasvetljavanje krivičnih dela i prekršaja;
+3. otkrivanje i hvatanje počinilaca krivičnih dela;
+4. održavanje javnog reda i mira;
+5. bezbednost saobraćaja na putevima;
+6. zaštita državne granice;
+7. zaštita određenih lica i objekata;
+8. kriminalistička istraživanja.
+
+III OVLAŠĆENJA RELEVANTNA ZA KOMUNALNU MILICIJU
+
+Član 4
+Upozorenje i naredba — policijski službenik može upozoriti lice na ponašanje kojim krši zakon i naložiti mu da to ponašanje prestane.
+
+Član 5
+Legitimisanje — policijski službenik legitimiše lice radi utvrđivanja identiteta ako postoji osnov sumnje da je izvršilo krivično delo ili prekršaj.
+
+Član 6
+Privremeno lišenje slobode — lice zatečeno u izvršenju krivičnog dela može biti privremeno lišeno slobode i predato nadležnom tužiocu.
+
+IV PRIMENA U KOMUNALNOJ MILICIJI
+
+Član 7
+Odredbe ovog zakona koje se odnose na ovlašćenja primenjuju se shodno i na komunalne milicionare, u meri u kojoj to nije drugačije uređeno Zakonom o komunalnoj miliciji.
+
+Član 8
+Ovaj zakon stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:3, tip:'zakon', naziv:'Zakon o zaštiti stanovništva od izloženosti duvanskom dimu', broj:'Sl. glasnik RS, br. 30/10', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim zakonom uređuje se zaštita stanovništva od izloženosti duvanskom dimu u zatvorenim javnim mestima, radnim mestima i javnom prevozu.
+
+Član 2
+Zabranjeno je pušenje u:
+1. zdravstvenim ustanovama i prostorijama;
+2. obrazovnim ustanovama;
+3. ustanovama socijalne zaštite;
+4. državnim organima i organima lokalne samouprave;
+5. ugostiteljskim objektima zatvorenog tipa;
+6. sredstvima javnog prevoza;
+7. taksijima;
+8. tržnim centrima;
+9. sportskim objektima zatvorenog tipa;
+10. svim radnim mestima u zatvorenim prostorijama.
+
+II IZUZECI
+
+Član 3
+Pušenje je dozvoljeno isključivo u posebno određenim i označenim prostorijama za pušenje koje moraju biti fizički odvojene od ostalih prostorija i opremljene posebnom ventilacijom.
+
+III OBAVEZE VLASNIKA OBJEKATA
+
+Član 4
+Vlasnik ili zakupac objekta dužan je da:
+1. istakne vidljivu oznaku zabrane pušenja;
+2. ne dozvoli pušenje u zabranjenoj zoni;
+3. ukloni pepeljare iz prostorija u kojima je pušenje zabranjeno.
+
+IV NADZOR
+
+Član 5
+Nadzor vrše sanitarna inspekcija i komunalna milicija.
+Komunalni milicionar ovlašćen je da upozori pušača i izda prekršajni nalog.
+
+V KAZNENE ODREDBE
+
+Član 6
+Novčanom kaznom od 5.000 do 40.000 dinara kazniće se fizičko lice koje puši na zabranjenom mestu.
+Novčanom kaznom od 100.000 do 1.000.000 dinara kazniće se pravno lice koje ne obezbedi zabranu pušenja.
+
+Član 7
+Ovaj zakon stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:4, tip:'zakon', naziv:'Zakon o zaštiti stanovništva od zaraznih bolesti', broj:'Sl. glasnik RS, br. 15/16, 68/20 i 136/20', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim zakonom uređuju se zaštita stanovništva od zaraznih bolesti, uslovi i mere za sprečavanje pojave, širenja i suzbijanja zaraznih bolesti od javnozdravstvenog značaja.
+
+Član 2
+Mere zaštite od zaraznih bolesti su:
+1. epidemiološki nadzor;
+2. imunizacija;
+3. dezinfekcija, dezinsekcija i deratizacija;
+4. zdravstveni nadzor nad izvorima zaraze;
+5. izolacija i lečenje obolelih;
+6. karantin;
+7. mere prema putnicima u međunarodnom saobraćaju.
+
+II OBAVEZNA IMUNIZACIJA
+
+Član 3
+Imunizacija protiv određenih zaraznih bolesti je obavezna za sve građane prema propisanom kalendaru vakcinacije.
+
+III MERE ORGANA LOKALNE SAMOUPRAVE
+
+Član 4
+Organ lokalne samouprave dužan je da:
+1. organizuje sprovođenje dezinfekcije, dezinsekcije i deratizacije;
+2. obezbedi higijenu vode za piće i hrane;
+3. vrši nadzor nad primenom mera zaštite;
+4. obavesti stanovništvo o epidemiološkim merama.
+
+Član 5
+U slučaju pojave epidemije zarazne bolesti, organ lokalne samouprave može uvesti posebne mere zaštite, uključujući zabrane javnih skupova i ograničenja kretanja.
+
+IV ULOGA KOMUNALNE MILICIJE
+
+Član 6
+Komunalna milicija vrši nadzor nad poštovanjem propisanih protivepidemijskih mera i sarađuje sa zdravstvenim organima u sprovođenju mera zaštite.
+
+Član 7
+Ovaj zakon stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:5, tip:'zakon', naziv:'Zakon o zaštiti od buke u životnoj sredini', broj:'Sl. glasnik RS, br. 96/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim zakonom uređuju se mere zaštite od buke, granične vrednosti nivoa buke, merenje buke, izrada akcionih planova i nadzor.
+
+Član 2
+Buka u životnoj sredini jeste neželjena ili štetna zvučna pojava koja nastaje iz izvora buke u okruženju, uključujući buku iz transportnih sredstava, saobraćajnica, industrije i ugostiteljskih objekata.
+
+II GRANIČNE VREDNOSTI
+
+Član 3
+Granične vrednosti nivoa buke za različite akustičke zone propisuju se podzakonskim aktom.
+Merenje buke vrši se u skladu sa standardima SRPS ISO 1996.
+
+III OBAVEZE ZAGAĐIVAČA
+
+Član 4
+Pravno i fizičko lice koje je izvor buke dužno je da:
+1. preduzme mere smanjenja buke na propisani nivo;
+2. obezbedi periodično merenje buke;
+3. izvrši akustičke studije pri izgradnji novih izvora buke.
+
+IV AKCIONI PLANOVI
+
+Član 5
+Jedinica lokalne samouprave donosi akcioni plan zaštite od buke za svoju teritoriju.
+Akcioni plan sadrži: procenu stanja, kratkoročne i dugoročne mere, program praćenja.
+
+V NADZOR
+
+Član 6
+Inspekcijski nadzor vrše inspekcija za zaštitu životne sredine i komunalna milicija.
+Komunalni milicionar ovlašćen je da meri buku iz ugostiteljskih objekata i izriče mere.
+
+VI KAZNENE ODREDBE
+
+Član 7
+Novčanom kaznom od 100.000 do 1.000.000 dinara kazniće se pravno lice koje prekorači granične vrednosti buke.
+Fizičko lice kazniće se novčanom kaznom od 5.000 do 50.000 dinara.
+
+Član 8
+Ovaj zakon stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:6, tip:'zakon', naziv:'Zakon o javnom redu i miru', broj:'Sl. glasnik RS, br. 6/16 i 24/18', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim zakonom uređuje se zaštita javnog reda i mira, prekršaji javnog reda i mira i ovlašćenja organa za njihovo sprečavanje i suzbijanje.
+
+Član 2
+Javni red i mir jeste stanje društvenih odnosa kojim se obezbeđuje lična sigurnost, mir i spokojstvo građana, slobodno kretanje, zaštita od uvrede, sramotenja i uznemiravanja.
+
+II PREKRŠAJI JAVNOG REDA I MIRA
+
+Član 3
+Prekršaj javnog reda i mira čini lice koje:
+1. remeti javni red i mir vikom, galamom ili drskom i bezobzirnom vožnjom;
+2. vređa ili psuje na javnom mestu;
+3. upućuje pretnje drugom licu;
+4. tuče se na javnom mestu;
+5. uznemirava stanare noćnom bukom;
+6. konzumira alkohol na javnom mestu mimo propisanih mesta;
+7. prosi agresivno ili uznemiravajući način;
+8. oštećuje ili uništava imovinu;
+9. ispisuje uvredljive natpise na javnim mestima.
+
+III MERE I OVLAŠĆENJA
+
+Član 4
+Ovlašćeno službeno lice može primeniti sledeće mere:
+1. upozorenje i naredba;
+2. legitimisanje;
+3. privremeno zadržavanje do 24 časa;
+4. privođenje u policijsku stanicu.
+
+IV KAZNENE ODREDBE
+
+Član 5
+Novčanom kaznom od 5.000 do 50.000 dinara ili kaznom zatvora do 30 dana kazniće se fizičko lice za prekršaj iz člana 3. ovog zakona.
+Za teže oblike prekršaja može se izreći zabrana pristupa određenim mestima.
+
+Član 6
+Ovaj zakon stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:7, tip:'zakon', naziv:'Krivični zakonik', broj:'Sl. glasnik RS, br. 85/05, 88/05-ispr., 107/05-ispr., 72/09, 111/09, 121/12, 104/13, 108/14, 94/16 i 35/19', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Krivična dela i krivičnopravne sankcije propisuju se samo zakonom.
+Nikome ne može biti izrečena kazna ili druga krivičnopravna sankcija za delo koje pre nego što je učinjeno nije bilo zakonom propisano kao krivično delo.
+
+II RELEVANTNA KRIVIČNA DELA ZA KOMUNALNU MILICIJU
+
+Član 2 — Napad na službeno lice (čl. 323 KZ)
+Ko napadne službeno lice u vršenju službene dužnosti, kazniće se zatvorom od 3 meseca do 3 godine.
+Ko pri napadu upotrebi oružje ili nanese telesnu povredu, kazniće se zatvorom od 1 do 8 godina.
+
+Član 3 — Sprečavanje službenog lica u vršenju dužnosti (čl. 322 KZ)
+Ko silom ili pretnjom sprečava službeno lice u vršenju službene dužnosti, kazniće se zatvorom od 3 meseca do 2 godine.
+
+Član 4 — Oštećenje tuđe stvari (čl. 212 KZ)
+Ko uništi, ošteti ili učini neupotrebljivom tuđu stvar, kazniće se novčanom kaznom ili zatvorom do 1 godine.
+
+Član 5 — Protivpravno zauzimanje nepokretnosti (čl. 213 KZ)
+Ko se protivpravno useli u tuđi stan, poslovni prostor ili neku drugu nepokretnost, kazniće se zatvorom do 1 godine.
+
+III DUŽNOSTI KOMUNALNE MILICIJE
+
+Član 6
+Komunalna milicija je dužna da:
+1. prijavi svako krivično delo za koje sazna u toku vršenja poslova;
+2. obavesti policiju bez odlaganja;
+3. obezbedi lice mesta do dolaska policije;
+4. pruži prvu pomoć povređenima.
+
+Član 7
+Ovaj zakonik stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:8, tip:'zakon', naziv:'Zakonik o krivičnom postupku', broj:'Sl. glasnik RS, br. 72/11, 101/11, 121/12, 32/13, 45/13, 55/14, 35/19, 27/21-odluka US i 62/21-odluka US', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim zakonikom uređuje se postupak za krivična dela za koja je nadležan sud u Republici Srbiji.
+
+II RELEVANTNE ODREDBE ZA KOMUNALNU MILICIJU
+
+Član 2 — Prijavljivanje krivičnih dela
+Svaki državni organ, pa i komunalna milicija, dužan je da prijavi javnom tužiocu svako krivično delo za koje sazna, kao i da preduzme mere radi sprečavanja bega osumnjičenog ili prikrivanja dokaza.
+
+Član 3 — Lišenje slobode do dolaska policije
+Svako može lišiti slobode lice zatečeno u izvršenju krivičnog dela i odmah ga predati policiji ili javnom tužiocu.
+Komunalni milicionar može privremeno zadržati lice do dolaska policijskog službenika.
+
+Član 4 — Obezbeđenje mesta događaja
+Komunalni milicionar koji dođe na mesto gde je izvršeno krivično delo dužan je da:
+1. obezbedi lice mesta;
+2. spreči pristup neovlašćenim licima;
+3. sačuva tragove i predmete koji mogu biti dokaz;
+4. odmah pozove policiju i obavesti nadređene.
+
+Član 5 — Zabrana razgledanja i uzimanja predmeta
+Pre dolaska policije zabranjeno je razgledati, uzimati ili pomerati predmete na mestu događaja, osim ako je to neophodno radi pružanja prve pomoći.
+
+Član 6
+Ovaj zakonik stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:9, tip:'zakon', naziv:'Zakon o prekršajima', broj:'Sl. glasnik RS, br. 65/13, 13/16, 98/16-odluka US, 91/19 i 91/19-dr.zakon', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim zakonom uređuju se uslovi za propisivanje prekršaja i prekršajnih sankcija, prekršajna odgovornost i prekršajni postupak.
+
+Član 2
+Prekršaj je protivpravno delo koje je zakonom ili drugim propisom nadležnog organa određeno kao prekršaj i za koje je propisana prekršajna sankcija.
+
+II PREKRŠAJNE SANKCIJE
+
+Član 3
+Prekršajne sankcije su:
+1. novčana kazna;
+2. kazna zatvora;
+3. opomena;
+4. zaštitne mere;
+5. vaspitne mere za maloletne učinioce.
+
+III PREKRŠAJNI NALOG
+
+Član 4
+Ovlašćeni organ (uključujući komunalnu miliciju) može izdati prekršajni nalog za prekršaje za koje su propisane novčane kazne fiksnog iznosa.
+Prekršajni nalog sadrži: opis prekršaja, zakonsku osnovu, iznos kazne, rok plaćanja i pouku o pravnom leku.
+
+Član 5
+Lice kome je izdat prekršajni nalog može:
+1. platiti kaznu u roku od 8 dana uz popust od 50%;
+2. u roku od 8 dana podneti prigovor prekršajnom sudu.
+
+IV ZAHTEV ZA POKRETANJE POSTUPKA
+
+Član 6
+Komunalna milicija podnosi zahtev za pokretanje prekršajnog postupka nadležnom prekršajnom sudu kada ne može ili ne želi da izda prekršajni nalog.
+Zahtev sadrži: opis prekršaja, dokaze, lične podatke okrivljenog i predlog sankcije.
+
+V PRIVREMENO ODUZIMANJE PREDMETA
+
+Član 7
+Komunalni milicionar može privremeno oduzeti predmete koji su bili upotrebljeni ili su bili namenjeni izvršenju prekršaja.
+O privremenom oduzimanju predmeta sastavlja se potvrda i zapisnik.
+
+Član 8
+Ovaj zakon stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:10, tip:'zakon', naziv:'Zakon o slobodnom pristupu informacijama od javnog značaja', broj:'Sl. glasnik RS, br. 120/04, 54/07, 104/09, 36/10 i 105/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim zakonom uređuje se pravo na pristup informacijama od javnog značaja kojima raspolažu organi javne vlasti, radi ostvarivanja i zaštite interesa javnosti da zna i ostvarivanja slobodnog demokratskog poretka i otvorene i odgovorne vlasti.
+
+Član 2
+Informacija od javnog značaja jeste informacija kojom raspolaže organ javne vlasti, nastala u radu ili u vezi sa radom organa javne vlasti, sadržana u određenom dokumentu, a odnosi se na sve ono o čemu javnost ima opravdan interes da zna.
+
+II PRAVO NA PRISTUP
+
+Član 3
+Svako, bez obrazlaganja razloga, ima pravo da zahteva od organa javne vlasti da mu omogući uvid u dokument koji sadrži traženu informaciju, pravo na kopiju tog dokumenta i pravo na dostavljanje kopije.
+
+III OBAVEZE KOMUNALNE MILICIJE
+
+Član 4
+Komunalna milicija kao organ lokalne samouprave dužna je da:
+1. objavi Informator o radu na svojoj internet stranici;
+2. odgovori na zahtev tražioca u roku od 15 dana;
+3. obezbedi uvid u tražene dokumente;
+4. dostavi kopije dokumenata na zahtev.
+
+Član 5
+Rok za odgovor na zahtev je 15 dana od dana prijema zahteva.
+Rok se može produžiti za još 40 dana u izuzetnim slučajevima.
+
+IV IZUZECI
+
+Član 6
+Pristup informaciji može se ograničiti ako bi se time ugrozila:
+1. odbrana zemlje, nacionalna bezbednost;
+2. tekući sudski ili upravni postupak;
+3. privatnost lica na koje se informacija odnosi.
+
+Član 7
+Ovaj zakon stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:11, tip:'zakon', naziv:'Zakon o zaštiti podataka o ličnosti', broj:'Sl. glasnik RS, br. 87/18', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim zakonom uređuju se pravo na zaštitu fizičkih lica u vezi sa obradom podataka o ličnosti i slobodan protok takvih podataka.
+
+Član 2
+Podatak o ličnosti jeste svaki podatak koji se odnosi na fizičko lice čiji je identitet određen ili odrediv, neposredno ili posredno.
+
+II NAČELA OBRADE
+
+Član 3
+Podaci o ličnosti moraju biti:
+1. obrađivani zakonito, pošteno i transparentno;
+2. prikupljani u svrhe koje su konkretne, izričite i legitimne;
+3. adekvatni, bitni i ograničeni na ono što je neophodno;
+4. tačni i ažurni;
+5. čuvani u obliku koji omogućuje identifikaciju samo u periodu koji je neophodan;
+6. obrađivani na način koji obezbeđuje odgovarajuću bezbednost.
+
+III OBAVEZE KOMUNALNE MILICIJE
+
+Član 4
+Komunalna milicija kao rukovalac podacima dužna je da:
+1. obrađuje podatke samo na osnovu zakona ili pristanka lica;
+2. vodi evidenciju aktivnosti obrade;
+3. čuva podatke samo onoliko dugo koliko je neophodno;
+4. bezbedno uništava podatke po isteku roka čuvanja;
+5. obezbedi prava lica čiji se podaci obrađuju.
+
+IV VIDEO NADZOR
+
+Član 5
+Snimanje na javnom mestu od strane komunalne milicije vrši se u skladu sa ovim zakonom i posebnim propisom.
+Lica moraju biti obaveštena o snimanju putem vidnih oznaka.
+Snimci se čuvaju najduže 30 dana, a po isteku se brišu.
+
+Član 6
+Ovaj zakon stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:12, tip:'zakon', naziv:'Zakon o sprečavanju nasilja i nedoličnog ponašanja na sportskim priredbama', broj:'Sl. glasnik RS, br. 67/03, 101/05-dr.zakon, 90/07, 72/09-dr.zakon, 111/09, 104/13-dr.zakon i 87/18', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim zakonom uređuju se mere za sprečavanje nasilja i nedoličnog ponašanja gledalaca na sportskim priredbama i sportskim takmičenjima.
+
+II ZABRANJENA PONAŠANJA
+
+Član 2
+Na sportskim priredbama zabranjeno je:
+1. unošenje alkohola i alkoholnih pića;
+2. unošenje pirotehničkih sredstava;
+3. unošenje oružja i predmeta pogodnih za napad;
+4. navijanje na uvredljiv i nasilan način;
+5. ulazak bez karte;
+6. uznemiravanje i napadanje prisutnih lica;
+7. oštećivanje imovine.
+
+III MERE ZABRANE PRISUSTVOVANJA
+
+Član 3
+Licu koje je počinilo nasilje na sportskoj priredbi može se izreći mera zabrane prisustvovanja priredbama u trajanju od 6 meseci do 10 godina.
+
+IV ULOGA KOMUNALNE MILICIJE
+
+Član 4
+Komunalna milicija sarađuje u obezbeđivanju javnog reda na i oko sportskih objekata, naročito u oblastima komunalnog reda i javnog saobraćaja.
+Komunalni milicionari mogu biti raspoređeni oko sportskih objekata radi kontrole komunalnog reda.
+
+Član 5
+Ovaj zakon stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:13, tip:'zakon', naziv:'Zakon o prevozu putnika u drumskom saobraćaju', broj:'Sl. glasnik RS, br. 68/15, 41/18, 44/18-dr.zakon, 83/18, 31/19 i 9/20', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim zakonom uređuju se uslovi i način obavljanja javnog prevoza putnika u drumskom saobraćaju i vanlinijskog prevoza putnika.
+
+II VRSTE PREVOZA
+
+Član 2
+Javni prevoz putnika u drumskom saobraćaju je:
+1. linijski prevoz — prevoz koji se obavlja na određenoj liniji prema redu vožnje i utvrđenim cenama;
+2. vanlinijski prevoz — prevoz koji se organizuje na zahtev naručioca;
+3. taksi prevoz — vanlinijski prevoz po pozivu ili sa taksimetarskog stajališta.
+
+III LICENCE I DOZVOLE
+
+Član 3
+Javni prevoz može obavljati pravno lice ili preduzetnik koji ima:
+1. licencu za obavljanje delatnosti prevoza;
+2. dozvolu za rad vozila za svako vozilo;
+3. vozila koja ispunjavaju tehničke i ekološke uslove.
+
+IV TAKSI PREVOZ
+
+Član 4
+Taksi prevoz se obavlja na osnovu taksimetarskog ugovora.
+Taksimetar mora biti uključen od momenta ulaska putnika.
+Cena se obračunava prema taksimetru.
+
+V KONTROLA
+
+Član 5
+Komunalna milicija vrši nadzor nad taksi prevozom na teritoriji lokalne samouprave u pogledu:
+1. posedovanja propisanih isprava;
+2. ispravnosti taksimetra i nalepnica;
+3. poštovanja stajališta;
+4. izgleda i urednosti vozila.
+
+Član 6
+Ovaj zakon stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:14, tip:'zakon', naziv:'Zakon o bezbednosti saobraćaja na putevima', broj:'Sl. glasnik RS, br. 41/09, 53/10, 101/11, 32/13-odluka US, 55/14, 96/15-dr.zakon, 9/16-odluka US, 24/18, 41/18, 41/18-dr.zakon, 87/18, 23/19 i 128/20-dr.zakon', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim zakonom uređuju se osnovna pravila ponašanja učesnika u saobraćaju, uređivanje saobraćaja na putevima, bezbednost puta i vozila, evidencije i kontrola.
+
+II OVLAŠĆENJA KOMUNALNE MILICIJE
+
+Član 2 — Regulisanje saobraćaja
+Komunalna milicija je ovlašćena da neposredno reguliše saobraćaj na opštinskim putevima i ulicama u skladu sa ovim zakonom.
+Komunalni milicionar koji reguliše saobraćaj mora biti vidno označen (prsluk sa reflektujućim trakama).
+
+Član 3 — Znaci komunalnog milicionara
+Znaci komunalnog milicionara koji reguliše saobraćaj imaju isti pravni značaj kao i saobraćajni znaci.
+Učesnici u saobraćaju dužni su da postupaju po znacima komunalnog milicionara.
+
+III PARKIRANJE
+
+Član 4
+Zabranjeno je parkiranje vozila:
+1. na trotoaru (osim kada je to posebno odobreno);
+2. na prelazu za pešake i 5 metara pre njega;
+3. na raskrsnici i 5 metara od ugla;
+4. ispred ulaza u zgradu;
+5. na mestu za invalide bez odgovarajuće dozvole;
+6. na zaustavnoj traci autoputa.
+
+Član 5
+Komunalni milicionar može narediti uklanjanje vozila iz zabrane parkiranja prinudnim putem (pejser ili šlep).
+
+IV KAZNENE ODREDBE
+
+Član 6
+Novčanom kaznom od 3.000 do 20.000 dinara kazniće se fizičko lice koje parkira vozilo suprotno propisima.
+Pravno lice kazniće se novčanom kaznom od 20.000 do 200.000 dinara.
+
+Član 7
+Ovaj zakon stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:15, tip:'zakon', naziv:'Zakon o opštem upravnom postupku', broj:'Sl. glasnik RS, br. 18/16 i 95/18-autentično tumačenje', sadrzaj:`I OSNOVNA NAČELA
+
+Član 1
+Ovim zakonom uređuju se pravila postupka po kojima organi javne uprave, između ostalog i organi lokalne samouprave, postupaju u upravnim stvarima.
+
+Član 2
+Osnovna načela upravnog postupka:
+1. načelo zakonitosti — organ postupa samo na osnovu i u granicama zakona;
+2. načelo razmjernosti — mera se primenjuje samo u meri neophodnoj za ostvarenje cilja;
+3. načelo zaštite prava stranaka;
+4. načelo istinite činjenične osnove;
+5. načelo efikasnosti i ekonomičnosti.
+
+II STRANKA U POSTUPKU
+
+Član 3
+Stranka je lice na čiji zahtev je pokrenut postupak ili protiv kojeg se vodi postupak.
+Stranka ima pravo da:
+1. učestvuje u postupku;
+2. izjavljuje činjenice i predlaže dokaze;
+3. izjavi žalbu na doneto rešenje.
+
+III REŠENJE
+
+Član 4
+O upravnoj stvari organ odlučuje rešenjem.
+Rešenje mora sadržati: uvod, izreku, obrazloženje i pouku o pravnom leku.
+
+IV ŽALBA
+
+Član 5
+Stranka može izjaviti žalbu na prvostepeno rešenje u roku od 15 dana od dostavljanja.
+Žalba odlaže izvršenje rešenja, osim ako zakonom nije drugačije određeno.
+
+V PRIMENA OD STRANE KOMUNALNE MILICIJE
+
+Član 6
+Komunalna milicija pri donošenju rešenja i zaključaka dužna je da poštuje odredbe ovog zakona.
+Svako rešenje komunalne milicije mora sadržati pouku o pravnom leku (žalbi).
+
+Član 7
+Ovaj zakon stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:16, tip:'zakon', naziv:'Zakon o izgledu i upotrebi grba, zastave i himne Republike Srbije', broj:'Sl. glasnik RS, br. 36/09', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim zakonom uređuju se izgled i upotreba grba, zastave i himne Republike Srbije.
+
+II GRB
+
+Član 2
+Grb Republike Srbije je mali grb koji se sastoji od: štita sa dvoglavim belim orlom, krune, manjeg štita na grudima orla sa krinom i četiri ocila, sa motivima srpske heraldičke tradicije.
+
+III ZASTAVA
+
+Član 3
+Zastava Republike Srbije sastoji se od tri boje postavljene u horizontalne pruge: crvena (gore), plava (sredina) i bela (dole).
+
+IV HIMNA
+
+Član 4
+Himna Republike Srbije je "Bože pravde".
+
+V UPOTREBA
+
+Član 5
+Grb i zastava Republike Srbije obavezno se ističu na zgradama i prostorijama državnih organa, organa lokalne samouprave, sudova i javnih preduzeća.
+Organi lokalne samouprave dužni su da ističu zastavu na propisani način.
+
+VI ZABRANE
+
+Član 6
+Zabranjeno je:
+1. upotrebljavati državne simbole na uvredljiv ili sramotan način;
+2. upotrebljavati simbole koji su slični državnim na način kojim se stvara zabuna;
+3. koristiti državne simbole u reklamne svrhe bez odobrenja.
+
+VII NADZOR
+
+Član 7
+Komunalna milicija vrši nadzor nad poštovanjem odredaba ovog zakona koje se odnose na izlaganje simbola na objektima u nadležnosti lokalne samouprave.
+
+Član 8
+Ovaj zakon stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  // PRAVILNICI I UREDBE
+  { id:17, tip:'uredba', naziv:'Uredba o merama za sprečavanje i suzbijanje zarazne bolesti COVID-19', broj:'Sl. glasnik RS, br. 151/20, 152/20, 153/20, 156/20, 158/20, 1/21, 17/21, 19/21, 22/21, 29/21, 34/21, 48/21, 54/21, 59/21, 60/21, 64/21, 69/21, 86/21, 95/21, 99/21, 101/21, 105/21, 108/21, 117/21, 125/21, 7/22 i 10/22', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom uredbom propisuju se mere za sprečavanje pojave, širenja i suzbijanja zarazne bolesti COVID-19 na teritoriji Republike Srbije, koje su komunalna milicija i drugi organi bili dužni da sprovode i nadziru.
+
+II OBAVEZNE MERE ZAŠTITE
+
+Član 2
+Mere zaštite koje su bile obavezne:
+1. nošenje zaštitnih maski u zatvorenim javnim prostorima;
+2. fizičko distanciranje od najmanje 1,5 metara;
+3. dezinfekcija ruku pri ulasku u objekte;
+4. ograničen broj lica u ugostiteljskim objektima;
+5. zabrana rada pojedinih kategorija objekata u određenim periodima.
+
+III RADNO VREME I OGRANIČENJA
+
+Član 3
+Ugostiteljski objekti koji su tokom epidemije mogli raditi bili su dužni da:
+1. obezbede dezinfekciona sredstva na ulazu;
+2. postave maske i razmak između stolova od najmanje 1,5 m;
+3. vode evidenciju gostiju radi epidemiološkog praćenja;
+4. poštuju maksimalan kapacitet propisan uredbom.
+
+IV ZABRANA JAVNIH SKUPOVA
+
+Član 4
+Zabranjeno je organizovanje javnih skupova koji premašuju propisani broj učesnika.
+Manifestacije su mogle biti organizovane samo uz posebnu dozvolu nadležnog organa.
+
+V ULOGA KOMUNALNE MILICIJE
+
+Član 5
+Komunalna milicija je bila nadležna za nadzor nad poštovanjem propisanih mera:
+1. kontrola nošenja maski u ugostiteljskim objektima i na javnim mestima;
+2. kontrola radnog vremena objekata;
+3. kontrola maksimalnog kapaciteta;
+4. izricanje prekršajnih naloga za kršenje mera.
+
+VI KAZNENE ODREDBE
+
+Član 6
+Novčanom kaznom od 5.000 dinara kažnjavano je fizičko lice koje nije nosilo masku.
+Novčanom kaznom od 150.000 do 2.000.000 dinara kažnjavano je pravno lice koje nije primenilo propisane mere.
+
+Napomena: Ova uredba je prestala da važi u 2022. godini ukidanjem vanrednih mera.` },
+
+  { id:18, tip:'pravilnik', naziv:'Pravilnik o načinu i postupku vršenja kontrole komunalne milicije', broj:'Sl. glasnik RS, br. 27/20', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim pravilnikom bliže se uređuje način i postupak vršenja unutrašnje i spoljašnje kontrole rada komunalne milicije.
+
+II UNUTRAŠNJA KONTROLA
+
+Član 2
+Unutrašnju kontrolu rada komunalnih milicionara vrši posebna organizaciona jedinica — služba unutrašnje kontrole.
+Rukovodioca službe imenuje načelnik komunalne milicije.
+
+Član 3
+Unutrašnja kontrola postupa po:
+1. sopstvenoj inicijativi kada postoje indicije o nezakonitom radu;
+2. nalogu načelnika komunalne milicije;
+3. zahtevima javnog tužioca;
+4. pritužbama građana i pravnih lica.
+
+III POSTUPAK KONTROLE
+
+Član 4
+Postupak unutrašnje kontrole obuhvata:
+1. uvid u predmete, evidencije i dokumentaciju milicionara;
+2. uzimanje pisanih izjava od milicionara;
+3. uzimanje izjava od svedoka;
+4. pregled video snimaka;
+5. konsultovanje sa nadležnim organima.
+
+Član 5
+O sprovedenom postupku kontrole sačinjava se izveštaj koji sadrži:
+1. opis predmeta kontrole;
+2. utvrđene činjenice;
+3. ocenu zakonitosti postupanja;
+4. predlog mera.
+
+IV SPOLJAŠNJA KONTROLA
+
+Član 6
+Spoljašnju kontrolu rada komunalne milicije vrše:
+1. skupština jedinice lokalne samouprave;
+2. zaštitnik građana (ombudsman);
+3. javni tužilac u okviru svojih nadležnosti.
+
+Član 7
+Ovaj pravilnik stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:19, tip:'pravilnik', naziv:'Pravilnik o službenoj legitimaciji komunalnih milicionara', broj:'Sl. glasnik RS, br. 27/20', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim pravilnikom propisuje se izgled, sadržina, način izdavanja i korišćenja službene legitimacije komunalnih milicionara.
+
+II IZGLED LEGITIMACIJE
+
+Član 2
+Službena legitimacija komunalnog milicionara je plastična kartica dimenzija 85,6 x 53,98 mm.
+Prednja strana sadrži:
+1. naziv "KOMUNALNA MILICIJA" i naziv JLS;
+2. fotografiju milicionara;
+3. ime i prezime;
+4. oznaku čina;
+5. evidencijski broj.
+Zadnja strana sadrži:
+1. zakonski osnov za primenu ovlašćenja;
+2. QR kod za proveru autentičnosti.
+
+III IZDAVANJE LEGITIMACIJE
+
+Član 3
+Legitimaciju izdaje načelnik komunalne milicije po stupanju milicionara na dužnost.
+Legitimacija važi za period trajanja radnog odnosa milicionara.
+
+IV UPOTREBA LEGITIMACIJE
+
+Član 4
+Komunalni milicionar je dužan da:
+1. uvek nosi legitimaciju pri vršenju dužnosti;
+2. pokaže legitimaciju pre primene ovlašćenja;
+3. pokaže legitimaciju na zahtev svakog lica.
+
+Član 5
+U hitnim slučajevima milicionar može first primeniti ovlašćenje, a legitimaciju pokazati odmah po okončanju hitne radnje.
+
+V GUBITAK LEGITIMACIJE
+
+Član 6
+U slučaju gubitka ili krađe legitimacije milicionar je dužan da odmah prijavi načelniku.
+Načelnik poništava staru i izdaje novu legitimaciju.
+
+Član 7
+Ovaj pravilnik stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:20, tip:'pravilnik', naziv:'Pravilnik o načinu utvrđivanja psihofizičke sposobnosti potrebne za obavljanje poslova komunalne policije', broj:'Sl. glasnik RS, br. 106/09', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim pravilnikom uređuju se uslovi psihofizičke sposobnosti za obavljanje poslova komunalne milicije i način njenog utvrđivanja.
+
+II USLOVI PSIHOFIZIČKE SPOSOBNOSTI
+
+Član 2
+Kandidat za komunalnog milicionara mora ispunjavati sledeće uslove:
+1. opšta zdravstvena sposobnost — bez hroničnih bolesti koje ometaju rad;
+2. psihička sposobnost — stabilna ličnost, bez psihičkih poremećaja;
+3. fizička kondicija — minimalan nivo telesne spreme;
+4. uredan vid — korigovano do 1.0 na oba oka;
+5. uredan sluh.
+
+III POSTUPAK UTVRĐIVANJA
+
+Član 3
+Psihofizička sposobnost utvrđuje se:
+1. lekarskim pregledom kod ovlašćene zdravstvene ustanove;
+2. psihološkom procenom od strane ovlašćenog psihologa;
+3. testom fizičke kondicije.
+
+Član 4
+Test fizičke kondicije obuhvata:
+1. trčanje na 1.000 metara (maksimalno 5 minuta za muškarce, 6 minuta za žene);
+2. sklekovi (minimalno 20 za muškarce, 10 za žene);
+3. trbušnjaci (minimalno 25 za oba pola).
+
+IV PERIODIČNE PROVERE
+
+Član 5
+Psihofizička sposobnost proverava se periodično:
+- svake 3 godine do 40. godine starosti;
+- svake 2 godine od 40. do 50. godine;
+- svake godine nakon 50. godine.
+
+Član 6
+Ovaj pravilnik stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:21, tip:'pravilnik', naziv:'Pravilnik o stručnom osposobljavanju za obavljanje poslova komunalnih milicionara', broj:'Sl. glasnik RS, br. 148/20', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim pravilnikom propisuje se program, sadržina i način stručnog osposobljavanja lica za obavljanje poslova komunalnih milicionara.
+
+II PROGRAM OBUKE
+
+Član 2
+Program stručnog osposobljavanja obuhvata sledeće oblasti:
+1. pravni osnov rada komunalne milicije (30 sati);
+2. primena ovlašćenja komunalnog milicionara (40 sati);
+3. komunalni red i komunalne delatnosti (20 sati);
+4. saobraćajni propisi i regulisanje saobraćaja (15 sati);
+5. zaštita životne sredine i buke (10 sati);
+6. prekršajni postupak i prekršajni nalog (20 sati);
+7. krizne situacije i prva pomoć (15 sati);
+8. taktičke i fizičke veštine (30 sati).
+
+III PRAKTIČNA OBUKA
+
+Član 3
+Posle teorijskog dela sledi praktična obuka u trajanju od najmanje 30 radnih dana.
+Praktična obuka sprovodi se uz mentorstvo iskusnog komunalnog milicionara.
+
+IV PROVERA ZNANJA
+
+Član 4
+Po završetku obuke kandidat polaže ispit pred komisijom.
+Ispit se sastoji od pismenog i usmenog dela.
+Kandidat koji ne položi ispit može ga ponoviti jedanput.
+
+Član 5
+Ovaj pravilnik stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:22, tip:'pravilnik', naziv:'Pravilnik o sadržini evidencija koje vodi komunalna milicija', broj:'Sl. glasnik RS, br. 27/20', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim pravilnikom propisuje se sadržina, način vođenja i čuvanja evidencija komunalne milicije, kao i rokovi uništavanja određenih podataka.
+
+II VRSTE EVIDENCIJA
+
+Član 2
+Komunalna milicija vodi sledeće evidencije:
+1. Evidencija primenjenih ovlašćenja — svaka primena ovlašćenja se evidentira;
+2. Evidencija izdatih prekršajnih naloga;
+3. Evidencija podnetih zahteva za pokretanje prekršajnog postupka;
+4. Evidencija pritužbi građana;
+5. Evidencija snimanja na javnim mestima;
+6. Evidencija privremeno oduzetih predmeta.
+
+III SADRŽINA EVIDENCIJA
+
+Član 3
+Evidencija primenjenih ovlašćenja sadrži:
+1. datum, vreme i mesto;
+2. vrstu primenjenog ovlašćenja;
+3. ime i prezime milicionara;
+4. opis situacije i razlog primene ovlašćenja;
+5. lične podatke lica prema kome je ovlašćenje primenjeno;
+6. ishod — preduzetene mere.
+
+IV ROKOVI ČUVANJA
+
+Član 4
+Evidencije se čuvaju sledeće rokove:
+- evidencija prekršajnih naloga: 5 godina;
+- evidencija pritužbi: 3 godine;
+- snimci sa video nadzora: 30 dana;
+- ostale evidencije: 2 godine.
+
+V UNIŠTAVANJE PODATAKA
+
+Član 5
+Po isteku roka čuvanja podaci se uništavaju na način koji onemogućuje njihovu rekonstrukciju.
+O uništavanju podataka sačinjava se zapisnik.
+
+Član 6
+Ovaj pravilnik stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:23, tip:'pravilnik', naziv:'Pravilnik o načinu snimanja na javnom mestu od strane komunalne milicije', broj:'Sl. glasnik RS, br. 27/20 i 101/20', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim pravilnikom propisuje se način vršenja snimanja na javnom mestu od strane komunalne milicije i način saopštavanja namere snimanja.
+
+II PRAVO SNIMANJA
+
+Član 2
+Komunalni milicionar je ovlašćen da snima na javnom mestu radi:
+1. dokumentovanja prekršaja;
+2. utvrđivanja identiteta lica;
+3. obezbeđivanja dokaza za prekršajni postupak.
+
+III OBAVEŠTAVANJE O SNIMANJU
+
+Član 3
+Pre otpočinjanja snimanja komunalni milicionar je dužan da saopšti:
+1. da će se vršiti snimanje;
+2. razlog snimanja;
+3. ko će koristiti snimak.
+Obaveštenje se daje glasno i razgovetno.
+
+Član 4
+U hitnim slučajevima (npr. prekršaj u toku), snimanje može početi bez prethodnog obaveštenja, ali se obaveštenje daje čim je to moguće.
+
+IV ČUVANJE SNIMAKA
+
+Član 5
+Snimci se čuvaju na propisanom nosaču podataka kod komunalne milicije.
+Rok čuvanja: 30 dana, nakon čega se brišu.
+Snimci koji se koriste kao dokaz u postupku čuvaju se do okončanja postupka.
+
+V PRISTUP SNIMCIMA
+
+Član 6
+Pravo uvida u snimke imaju:
+1. lice koje je snimano (na zahtev);
+2. javni tužilac i sud u postupku;
+3. organ unutrašnje kontrole.
+
+Član 7
+Ovaj pravilnik stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:24, tip:'pravilnik', naziv:'Pravilnik o ispitu za komunalnog milicionara', broj:'Sl. glasnik RS, br. 148/20', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim pravilnikom propisuje se sadržina, program i način polaganja ispita za komunalnog milicionara.
+
+II KOMISIJA ZA ISPIT
+
+Član 2
+Ispit polaže pred komisijom od tri člana.
+Komisiju imenuje načelnik komunalne milicije, od kojih jedan mora biti pravnik sa položenim pravosudnim ispitom.
+
+III SADRŽINA ISPITA
+
+Član 3
+Ispit se sastoji od pismenog i usmenog dela.
+
+Pismeni deo obuhvata:
+1. pitanja iz oblasti komunalnog prava;
+2. primenu ovlašćenja na konkretnim situacijama;
+3. popunjavanje obrazaca (prekršajni nalog, zapisnik, zahtev).
+
+Usmeni deo obuhvata:
+1. poznavanje zakona i propisa iz delokruga komunalne milicije;
+2. rešavanje studija slučaja;
+3. poznavanje prava i obaveza milicionara.
+
+IV OCENJIVANJE
+
+Član 4
+Ispit se ocenjuje sa "položio" ili "nije položio".
+Kandidat koji nije položio pismeni deo ne pristupa usmenom.
+Kandidat koji ne položi ispit može ga ponoviti jedanput posle 30 dana.
+
+V SVEDOČANSTVO
+
+Član 5
+Kandidatu koji položi ispit izdaje se svedočanstvo o položenom ispitu za komunalnog milicionara.
+
+Član 6
+Ovaj pravilnik stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:25, tip:'pravilnik', naziv:'Pravilnik o načinu obavljanja pojedinih policijskih poslova', broj:'Sl. glasnik RS, br. 63/18 i 72/18', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim pravilnikom propisuje se način obavljanja pojedinih policijskih poslova koji se primenjuju shodno i u radu komunalne milicije.
+
+II LEGITIMISANJE
+
+Član 2
+Legitimisanje se vrši na osnovu uvida u lični dokument (lična karta, pasoš, vozačka dozvola).
+Milicionar je dužan da:
+1. pokaže svoju legitimaciju pre nego što zatraži dokument;
+2. razgovetno saopšti razlog legitimisanja;
+3. vrati dokument čim utvrdi identitet.
+
+III PRIVREMENO ZADRŽAVANJE
+
+Član 3
+Lice se može privremeno zadržati samo u slučajevima propisanim zakonom.
+O privremenom zadržavanju milicionar odmah obaveštava nadređenog.
+Lice se predaje policiji čim ona stigne.
+
+IV PRIVREMENO ODUZIMANJE PREDMETA
+
+Član 4
+Privremeno oduzimanje predmeta vrši se na osnovu zakonom propisanih uslova.
+O oduzimanju se sačinjava potvrda koja se uručuje licu.
+Potvrda sadrži opis predmeta, razlog oduzimanja i rok vraćanja.
+
+V UPOTREBA FIZIČKE SILE
+
+Član 5
+Fizička sila se primenjuje samo kao poslednje sredstvo kada:
+1. nema drugog načina da se savlada otpor;
+2. postoji neposredna pretnja za milicionara ili drugo lice.
+Sila se primenjuje srazmerno jačini otpora.
+
+Član 6
+Ovaj pravilnik stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:26, tip:'pravilnik', naziv:'Pravilnik o policijskim ovlašćenjima', broj:'Sl. glasnik RS, br. 41/19', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim pravilnikom detaljno se uređuje primena policijskih ovlašćenja koja shodno primenjuje i komunalna milicija.
+
+II UPOZORENJE I NAREDBA
+
+Član 2
+Upozorenje je mera kojom se licu ukazuje na nepravilno ponašanje i traži da ga prestane.
+Naredba je nalog kojim se licu nalaže određeno ponašanje ili zabrana.
+Upozorenje i naredba daju se usmeno, jasno i razgovetno.
+
+III PREGLED LICA I PREDMETA
+
+Član 3
+Pregled se vrši radi:
+1. pronalaska predmeta koji se traže u postupku;
+2. otkrivanja predmeta koji se ne smeju nositi ili uneti;
+3. zaštite bezbednosti.
+Pregled vrše lica istog pola osim u hitnim slučajevima.
+
+IV SREDSTVA PRINUDE
+
+Član 4
+Sredstva prinude su:
+1. fizička sila (hvatanje, obaranje, nošenje);
+2. sredstva za vezivanje (lisice);
+3. hemijska sredstva (sprej).
+Svaka upotreba sredstava prinude dokumentuje se u izveštaju.
+
+V DOKUMENTOVANJE
+
+Član 5
+Nakon svake primene ovlašćenja milicionar je dužan da:
+1. sačini izveštaj o primeni ovlašćenja;
+2. unese podatke u evidenciju;
+3. obavesti nadređenog ako je primenjena fizička sila.
+
+Član 6
+Ovaj pravilnik stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:27, tip:'pravilnik', naziv:'Pravilnik o načinu vršenja kontrole i neposrednog regulisanja saobraćaja na putevima', broj:'Sl. glasnik RS, br. 69/10, 78/11, 31/13, 37/13-ispr., 85/14 i 98/16-odluka US', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim pravilnikom propisuje se način kontrole saobraćaja i vođenje evidencija o primeni mera, koji se primenjuje i u radu komunalne milicije pri regulisanju saobraćaja.
+
+II REGULISANJE SAOBRAĆAJA
+
+Član 2
+Komunalni milicionar koji reguliše saobraćaj mora:
+1. nositi vidno označen prsluk sa reflektujućim trakama;
+2. stajati na vidnom mestu;
+3. koristiti propisane znake rukama ili palicama.
+
+Član 3
+Znaci za regulisanje saobraćaja:
+1. Stoj — ispružena ruka prema vozaču ili pešaku;
+2. Slobodan prolaz — maha rukom u smeru kretanja;
+3. Upozorenje — podiže ruku gore.
+
+III EVIDENTIRANJE PREKRŠAJA
+
+Član 4
+Pri utvrđivanju prekršaja u saobraćaju komunalni milicionar:
+1. zaustavlja vozilo vidnim znakom;
+2. legitimiše vozača;
+3. proverava ispravnost vozila i dokumenata;
+4. izdaje prekršajni nalog ili podnosi zahtev.
+
+IV EVIDENCIJE
+
+Član 5
+Komunalna milicija vodi evidenciju o:
+1. broju intevencija u saobraćaju;
+2. vrstama i broju izrečenih sankcija;
+3. lokacijama čestih prekršaja.
+
+Član 6
+Ovaj pravilnik stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:28, tip:'pravilnik', naziv:'Pravilnik o načinu držanja pasa koji mogu predstavljati opasnost za okolinu', broj:'Sl. glasnik RS, br. 65/10', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim pravilnikom propisuju se uslovi za bezbedno držanje pasa koji mogu predstavljati opasnost za okolinu.
+
+II OPASNI PSI
+
+Član 2
+Opasni psi su:
+1. psi koji su napadali ljude ili životinje;
+2. psi određenih rasa (pit bul terijer, rottweiler, doberman, belgijski malinoa i dr.);
+3. ukrštene rase opasnih pasa.
+
+III USLOVI DRŽANJA
+
+Član 3
+Vlasnik opasnog psa mora:
+1. čuvati psa u ograđenom dvorištu ili prostoriji odakle ne može pobeći;
+2. obezbediti bravu ili katanac na kapiji;
+3. istaknuti vidljivo upozorenje "OPASAN PAS" na ulazu;
+4. na javnom mestu pas mora biti na čvrstom kratkom povocu i imati brnjicu.
+
+Član 4
+Opasnog psa mogu šetati samo punoletna lica koja su fizički u stanju da kontrolišu psa.
+
+IV REGISTRACIJA
+
+Član 5
+Opasan pas mora biti registrovan kod nadležnog organa JLS.
+Vlasnik je dužan da prijavi svaki napad psa u roku od 24 časa.
+
+V NADZOR
+
+Član 6
+Komunalna milicija vrši nadzor nad poštovanjem ove odredbe.
+Pas koji je napadao bez provokacije može biti privremeno oduzet do okončanja postupka.
+
+Član 7
+Ovaj pravilnik stupa na snagu osmog dana od dana objavljivanja u Službenom glasniku RS.` },
+
+  { id:29, tip:'pravilnik', naziv:'Pravilnik o radu auto-taksi prevoznika na Aerodromu Nikola Tesla Beograd', broj:'Sl. list grada Beograda, br. 11/14 i 59/16 i Sl. glasnik RS, br. 131/20-odluka US', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovim pravilnikom uređuju se uslovi i način rada auto-taksi prevoznika na Aerodromu Nikola Tesla Beograd.
+
+II USLOVI ZA RAD
+
+Član 2
+Taksi prevoznik koji želi da obavlja delatnost na aerodromu mora:
+1. posedovati licencu za taksi prevoz na teritoriji Beograda;
+2. imati ugovor sa upravljačem aerodroma;
+3. posedovati aerodromsku propusnicu.
+
+III STAJALIŠTA I RED
+
+Član 3
+Taksi vozila čekaju na za to određenim stajalištima.
+Zabranjeno je:
+1. čekanje van propisanog stajališta;
+2. vrbovanje putnika u terminalima;
+3. agresivno nuđenje usluge.
+
+IV CENE I NAPLATA
+
+Član 4
+Cena prevoza naplaćuje se prema taksimetru.
+Vozač je dužan da pre polaska saopšti okvirnu cenu prevoza do odredišta.
+Zabranjeno je naplaćivati više od iznosa na taksimetru.
+
+V NADZOR
+
+Član 5
+Komunalna milicija vrši nadzor nad poštovanjem ovog pravilnika na aerodromu i do aerodroma.
+Prekršilac se kažnjava oduzimanjem aerodromske propusnice i novčanom kaznom.
+
+Član 6
+Ovaj pravilnik stupa na snagu osmog dana od dana objavljivanja.` },
+
+  // ODLUKE
+  { id:30, tip:'odluka', naziv:'Odluka o komunalnoj miliciji', broj:'Sl. list grada Beograda, br. 101/19 i 83/22', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuje se organizacija, delokrug i način rada komunalne milicije Grada Beograda (u daljem tekstu: komunalna milicija).
+
+Član 2
+Komunalna milicija je unutrašnja organizaciona jedinica Gradske uprave Grada Beograda koja obavlja poslove u oblasti komunalne delatnosti, zaštite životne sredine, ljudi i dobara i obezbeđuje zaštitu i održava red u korišćenju zemljišta, prostora, lokalnih puteva, ulica i drugih javnih objekata.
+
+Član 3
+Komunalna milicija u svom radu primenjuje Zakon o komunalnoj miliciji, ovu odluku i druge propise Grada Beograda.
+Komunalna milicija sarađuje sa nadležnim organima Gradske uprave, inspekcijskim službama, Ministarstvom unutrašnjih poslova i drugim organima i organizacijama.
+
+II ORGANIZACIJA
+
+Član 4
+Komunalnom milicijom rukovodi načelnik komunalne milicije.
+Načelnika komunalne milicije postavlja i razrešava gradonačelnik Grada Beograda.
+
+Član 5
+U sastavu komunalne milicije obrazuju se područne organizacione jedinice za teritorije gradskih opština.
+Područnom organizacionom jedinicom rukovodi rukovodilac područne jedinice.
+
+Član 6
+U sastavu komunalne milicije obrazuje se posebna organizaciona jedinica za unutrašnju kontrolu rada komunalnih milicionara.
+Unutrašnja kontrola postupa po sopstvenoj inicijativi, zahtevima javnog tužioca, obraćanjima građana i pravnih lica.
+
+III DELOKRUG
+
+Član 7
+Komunalna milicija obavlja sledeće poslove:
+1. nadzor nad primenom odluka kojima se uređuje komunalni red;
+2. kontrolu javnih površina, parkova i zelenih površina;
+3. kontrolu postavljanja privremenih objekata;
+4. kontrolu oglašavanja i natpisa;
+5. kontrolu javnih parkirališta i saobraćaja na opštinskim putevima;
+6. kontrolu taksi prevoza i javnog linijskog prevoza;
+7. kontrolu radnog vremena ugostiteljskih i trgovinskih objekata;
+8. kontrolu držanja životinja;
+9. kontrolu čistoće javnih površina i upravljanja otpadom;
+10. kontrolu buke u životnoj sredini;
+11. kontrolu postavljanja bašti ugostiteljskih objekata;
+12. druge poslove utvrđene zakonom i propisima Grada.
+
+IV OVLAŠĆENJA
+
+Član 8
+U obavljanju poslova komunalni milicionar je ovlašćen da:
+1. upozori i naredi otklanjanje komunalnog nereda;
+2. legitimiše lice;
+3. privremeno oduzme predmete;
+4. izda prekršajni nalog;
+5. podnese zahtev za pokretanje prekršajnog postupka;
+6. upotrebi fizičku silu i sredstva za vezivanje u zakonom propisanim slučajevima;
+7. vrši snimanje na javnom mestu.
+
+V POMOĆ U IZVRŠENJIMA I SARADNJA
+
+Član 9
+Komunalna milicija pruža pomoć ovlašćenim organizacijama i vršiocima komunalne delatnosti kada postoje pretpostavke da sprovođenje njihove izvršne odluke neće biti moguće bez prisustva komunalnih milicionara.
+
+Član 10
+Komunalna milicija ostvaruje saradnju sa Ministarstvom unutrašnjih poslova, inspekcijskim službama i komunalnim preduzećima radi efikasnog obavljanja poslova iz svog delokruga.
+
+VI UNUTRAŠNJA KONTROLA
+
+Član 11
+Unutrašnju kontrolu zakonitosti rada komunalnih milicionara vrši posebna organizaciona jedinica za unutrašnju kontrolu.
+Službenici unutrašnje kontrole imaju pravo uvida u podatke o predmetu, pravo uzimanja izjava od milicionara i svedoka.
+
+VII PRITUŽBE GRAĐANA
+
+Član 12
+Svako može podneti pritužbu komunalnoj miliciji ako smatra da su mu nezakonitom primenom ovlašćenja povređena prava.
+Pritužba se podnosi u roku od 30 dana od dana kada je do povrede došlo.
+Načelnik komunalne milicije dužan je da odgovori na pritužbu u roku od 15 dana.
+
+VIII ZAVRŠNE ODREDBE
+
+Član 13
+Danom stupanja na snagu ove odluke prestaje da važi Odluka o komunalnoj policiji.
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+  { id:31, tip:'odluka', naziv:'Odluka o komunalnom redu', broj:'Sl. list grada Beograda, br. 10/11, 60/12, 51/14, 92/14, 2/15, 11/15, 61/15, 75/16, 19/17, 50/18, 92/18, 118/18, 26/19, 52/19, 60/19, 17/20, 89/20, 106/20, 138/20, 152/20, 40/21, 94/21, 101/21, 111/21, 120/21 i 19/22', sadrzaj:`I UVODNE ODREDBE
+
+Član 1
+Ovom odlukom propisuje se komunalni red na teritoriji grada Beograda i mere za njegovo sprovođenje. Ovom odlukom ne uređuju se pitanja komunalnog reda koja se uređuju drugim propisima grada.
+
+Član 2
+Komunalni red, u smislu odredaba ove odluke, obuhvata:
+1. opštu uređenost naselja i
+2. uređenost postavljanja objekata i uređaja na površinama javne namene i površinama u javnom korišćenju kao i uređenost izvođenja kulturnog ili artističkog programa na tim površinama.
+
+II OPŠTA UREĐENOST NASELJA
+
+Član 3
+Opšta uređenost naselja podrazumeva uređenost spoljnih delova zgrade, ograda, izloga i površina oko zgrada, njihov vizuelni odnosno estetski status, uređenost površina javne namene, površina u javnom korišćenju i ostalih površina, kao i uklanjanje snega i leda sa tih površina.
+
+1. Spoljni delovi zgrade
+
+Član 4
+Zgrada, u smislu odredaba ove odluke, je objekat namenjen za stanovanje, obavljanje delatnosti ili za smeštaj i čuvanje životinja, robe i opreme za različite proizvodne i uslužne delatnosti.
+Spoljni delovi zgrade su: fasada i svi elementi fasade, krov, dimnjak i drugi elementi krova, oluk i olučne cevi, terasa, balkon, lođa, prozor, vrata, izlog i drugi otvori na zgradi, nadstrešnica i drugi spoljni elementi zgrade.
+
+Član 5
+Spoljni delovi zgrade moraju se držati u urednom stanju. Uredno stanje podrazumeva da ti delovi nisu oštećeni, zaprljani, ispisani, iscrtani, izlepljeni plakatima, odnosno da na drugi način svojim izgledom ne narušavaju opštu uređenost grada.
+Svi delovi zgrade vidljivi sa javne površine moraju ispunjavati minimalne estetske kriterijume.
+
+Član 6
+O urednom i estetski prihvatljivom stanju spoljnih delova zgrade dužan je da se stara vlasnik zgrade, odnosno korisnik zgrade u državnoj svojini.
+O urednom stanju zajedničkih spoljnih delova zgrade za kolektivno stanovanje dužni su da se staraju svi vlasnici stanova i posebnih delova zgrade.
+
+Član 7
+Pri izvođenju radova na spoljnim delovima zgrade subjekti su dužni da se staraju da se radovi izvedu stručno i kvalitetno i da izborom materijala i boja ne naruše celokupan izgled zgrade i okoline.
+Na zgradama koje su kulturna dobra, pre izvođenja radova potrebno je pribaviti uslove i saglasnost nadležnog zavoda za zaštitu spomenika kulture.
+
+Član 8
+Pasaži i prostor ispred ulaza u zgradu moraju biti osvetljeni za sve vreme trajanja javne rasvete.
+
+Član 9
+Zabranjeno je spoljne delove zgrade oštećivati, ispisivati, crtati, lepiti plakate, prljati ih ili na drugi način narušavati njihov izgled.
+Zabranjeno je na spoljnim delovima zgrade koji su okrenuti prema ulici ili trgu na vidljiv način sušiti veš, držati posteljinu ili tepihe.
+
+Član 10
+Izlog poslovnog prostora i vitrina moraju se držati u urednom i čistom stanju i moraju biti aranžirani i estetski prihvatljivi.
+Zabranjeno je u izlogu držati ambalažu ili skladištiti robu.
+Zabranjeno je izvan izloga izlagati robu (na ulaznim vratima, prozorima, okvirima izloga i slično).
+
+Član 11
+Fasada i kalkan zgrade može se ukrašavati muralom, pod uslovima i na način utvrđen posebnim propisom grada.
+
+Član 12
+Na prozorima, terasama, lođama i balkonima zgrade mogu se držati odgovarajuće posude sa biljnim zasadom, tako da se ne oštećuje zgrada i ne ugrožava bezbednost građana.
+
+Član 13
+Na zgradama sa ulične strane mogu se isticati zastave pod uslovima i na način utvrđen posebnim propisima. Istaknute zastave moraju biti čiste i neoštećene.
+
+Član 14
+Iznad otvora na spoljnom delu zgrade može se postaviti tenda, pod uslovima utvrđenim propisima kojima se uređuje izvođenje radova. Tenda ne može se oslanjati na površinu javne namene.
+Tenda se mora držati u urednom i čistom stanju.
+
+Član 15
+Klima-uređaj, antenski i solarni uređaj, gromobran, uređaj za video nadzor i drugi uređaj može se postaviti na spoljni deo zgrade samo pod uslovima utvrđenim propisima.
+Postojeće klima-uređaje na uličnim fasadama vlasnici su dužni da uklone i postave na lođe, ravne krovove, bočne ili zadnje fasade.
+
+Član 16
+Spoljni delovi pomoćnog i ekonomskog objekta moraju se držati u urednom stanju.
+Zabranjeno je spoljne delove oštećivati, ispisivati, crtati, lepiti plakate ili na drugi način narušavati izgled objekta.
+
+2. Površine oko zgrade i ograde
+
+Član 17
+Površina oko zgrade i ograda moraju se držati u urednom i estetski prihvatljivom stanju, o čemu se stara vlasnik, odnosno svi vlasnici i korisnici posebnih delova zgrade.
+Vlasnici su dužni da popravljaju oštećene delove ograde, redovno čiste, kose travu, orezuju živu ogradu i rastinje, uklanjaju korov, održavaju betonske površine i trotoare.
+
+Član 18
+Zabranjeno je uništavati i oštećivati ogradu, zelenilo i druge elemente uređenja površine oko zgrade.
+
+3. Površine javne namene, površine u javnom korišćenju i ostale površine
+
+Član 19
+Površina javne namene jeste prostor utvrđen planskim dokumentom za uređenje ili izgradnju javnih objekata ili javnih površina:
+1. javne saobraćajne površine: kolovozi, trotoari, razdelne i zaštitne trake, pešačke i biciklističke staze, pešačka ostrva, trgovi, nadvožnjaci, mostovi i dr.
+2. javne zelene površine: parkovi, spomen parkovi, zelene površine na skverovima, drvoredi, rekreacione površine i dr.
+3. površina oko objekta javne namene (prosvetnih, kulturnih, zdravstvenih, socijalnih ustanova)
+4. neizgrađeno građevinsko zemljište namenjeno za uređenje ili izgradnju objekata javne namene.
+
+Površine u javnom korišćenju su slobodne površine dostupne većem broju građana: zelene i saobraćajne površine unutar blokova zgrada, parking površine, kolonade, pasaži i slično.
+
+Član 20
+Površine javne namene koriste se u skladu sa njihovom namenom i moraju se držati u urednom i čistom stanju, što podrazumeva i uklanjanje ostataka ulja, maziva i guma za žvakanje sa trotoara i pešačkih staza.
+
+Član 21
+Površine u javnom korišćenju moraju se držati u urednom stanju. O urednom stanju površina unutar otvorenog tržnog centra dužan je da se stara vlasnik tržnog centra.
+
+Član 22
+Zabranjeno je na ulici, trgu i drugoj površini javne namene prodavati robu ili vršiti delatnosti izvan prodajnog objekta, osim kada je to dozvoljeno zakonom.
+Zabranjeno je po kolovozima i trotoarima ispisivati reklame i druge natpise.
+Zabranjeno je na površinama javne namene ostavljati i smeštati robu ili objekte kao što su daščare, garaže, ostave, šupe i slično.
+
+Član 23
+U cilju zaštite površina javne namene zabranjeno je:
+1. kretanje, zaustavljanje ili parkiranje vozila na javnoj zelenoj površini;
+2. ometanje korišćenja ulice zaustavljanjem, parkiranjem ili ostavljanjem vozila na delu trotoara koji nije obeležen za parkiranje, u pešačkoj zoni, na trgu, pešačkom prelazu, biciklističkoj stazi, stajalištu javnog prevoza, taksi stajalištu i u drugim slučajevima kada se ometa korišćenje ulice ili ugrožava bezbednost saobraćaja;
+3. zaustavljanje, parkiranje ili ostavljanje vozila kojim se ometa korišćenje pešačke komunikacije, pristup objektima ili korišćenje protivpožarnog puta;
+4. ostavljanje neregistrovanih vozila, havarisanih ili odbačenih vozila, priključnih vozila, jahti, čamaca i poljoprivrednih mašina na površini javne namene.
+
+Član 24
+Radi bezbednosti pešaka i sigurnosti saobraćaja, svi otvori na kolovozima, trotoarima i drugim saobraćajnim površinama moraju biti pokriveni odgovarajućim poklopcima ili zaštitnim ogradama.
+
+Član 25
+Zabranjeno je na površini javne namene i u javnom korišćenju bacati otpatke, papire, kutije, flaše, pljuvati, prljati je i na drugi način zagađivati.
+
+Član 26
+Vlasnik, odnosno korisnik lokala koji obavlja delatnost dužan je da redovno čisti deo trotoara, odnosno pešačke staze ispred lokala.
+
+Član 27
+Zabranjeno je paliti vatru na javnoj površini, osim kada je to odobreno od strane nadležnog organa.
+
+III URBANA OPREMA I URBANI MOBILIJAR
+
+Član 28
+Na površinama javne namene i površinama u javnom korišćenju mogu se pod uslovima utvrđenim ovom odlukom postaviti komunalni objekti, oprema i mobilijar:
+1. namenski montažni objekti: čuvarske kućice, terminusni objekti, montažni objekti za smeštaj alata JKP i slično;
+2. montažno-demontažni objekti za potrebe kulturnih, sportskih i drugih manifestacija: tribine, pozornice i slično;
+3. žardinjere i druge posude za biljne zasade ispred poslovnih prostorija;
+4. automatske javne toalete;
+5. automati za prodaju novina, karata, cigareta, bezalkoholnih pića, hrane i dr.;
+6. klupe, korpe za otpatke, info table, saobraćajna ogledala, satovi, biciklistički stojeci i slično;
+7. reklamne vitrine i reklamni ormarići na stubovima javne rasvete.
+
+Član 29
+Postavljanje urbane opreme i urbanog mobilijara vrši se uz odobrenje nadležnog organa. Uz zahtev se prilaže: opis opreme, fotografija, tehnička dokumentacija i dokaz o vlasništvu, odnosno pravu korišćenja površine.
+
+IV UKLANJANJE SNEGA I LEDA
+
+Član 30
+Vlasnici, korisnici i zakupci poslovnog prostora dužni su da uklanjaju sneg i led sa trotoara ispred svog objekta, kao i sa krovova i nadstrešnica iznad javnih površina.
+Sneg i led moraju se ukloniti najkasnije u roku od 12 sati od prestanka padavina.
+
+Član 31
+Zabranjeno je bacati sneg i led na kolovoz, biciklističku stazu i pešačke površine.
+
+V KOMUNALNI NERED
+
+Član 32
+Komunalni nered, u smislu ove odluke, podrazumeva stanje suprotno komunalnom redu propisanom ovom odlukom.
+
+Član 33
+Komunalni nered dužni su da otklone lica koja su ga prouzrokovala, i to bez odlaganja, a najkasnije u roku koji odredi komunalni milicionar ili inspektor.
+
+VI NADZOR
+
+Član 34
+Nadzor nad primenom odredaba ove odluke vrši komunalna milicija i nadležna inspekcija Gradske uprave grada Beograda.
+
+Član 35
+Komunalna milicija i inspektori imaju ovlašćenje da narede otklanjanje komunalnog nereda i izreknu mere propisane zakonom i ovom odlukom.
+
+VII KAZNENE ODREDBE
+
+Član 36
+Novčanom kaznom od 50.000 do 500.000 dinara kazniće se za prekršaj pravno lice ako:
+1. ne drži spoljne delove zgrade u urednom stanju (čl. 5. i 6.);
+2. na spoljnim delovima zgrade ispisuje, crta, lepi plakate (član 9.);
+3. ne drži izlog u urednom i čistom stanju (član 10.);
+4. parkira vozilo na zelenoj površini (član 23. tačka 1.);
+5. ostavlja neregistrovano ili havaraisano vozilo na javnoj površini (član 23. tačka 4.);
+6. ne ukloni sneg i led u propisanom roku (član 30.).
+
+Član 37
+Novčanom kaznom od 10.000 do 100.000 dinara kazniće se za prekršaj fizičko lice koje izvrši radnje iz člana 36. ove odluke.
+
+Član 38
+Novčanom kaznom od 5.000 do 50.000 dinara kazniće se fizičko lice koje:
+1. baca otpatke na javnoj površini (član 25.);
+2. pali vatru na javnoj površini bez odobrenja (član 27.).
+
+VIII PRELAZNE I ZAVRŠNE ODREDBE
+
+Član 39
+Danom stupanja na snagu ove odluke prestaje da važi Odluka o komunalnom redu ("Sl. list grada Beograda", br. 39/2008).
+
+Član 40
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u "Službenom listu grada Beograda".` },
+  { id:32, tip:'odluka', naziv:'Odluka o određivanju komunalnih delatnosti', broj:'Sl. list grada Beograda, br. 2/17, 109/18, 52/19 i 40/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom određuju se komunalne delatnosti koje se obavljaju kao delatnosti od opšteg interesa na teritoriji Grada Beograda.
+
+Član 2
+Komunalne delatnosti u smislu ove odluke su:
+1. snabdevanje vodom za piće;
+2. odvođenje i prečišćavanje atmosferskih i otpadnih voda;
+3. производња и дистрибуција топлотне енергије;
+4. upravljanje komunalnim otpadom;
+5. održavanje čistoće na površinama javne namene;
+6. održavanje javnih zelenih površina;
+7. održavanje javnih parkirališta;
+8. upravljanje grobljima i sahranjivanje;
+9. pijačna delatnost;
+10. obavljanje dimničarskih poslova;
+11. delatnost zoohigijene.
+
+Član 3
+Komunalne delatnosti iz člana 2. ove odluke obavljaju javna komunalna preduzeća čiji je osnivač Grad Beograd, kao i drugi privredni subjekti koji ispunjavaju uslove propisane zakonom.
+
+Član 4
+Nadzor nad obavljanjem komunalnih delatnosti vrši nadležni organ Gradske uprave Grada Beograda.
+
+Član 5
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:33, tip:'odluka', naziv:'Odluka o uniformi i oznakama komunalnih milicionara', broj:'Sl. list grada Beograda, br. 9/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom propisuje se uniforma i oznake komunalnih milicionara Grada Beograda.
+
+Član 2
+Komunalni milicionar u vršenju komunalno-milicijskih poslova nosi propisanu uniformu i oznake.
+Uniforma se nosi na način kojim se ne narušava ugled komunalne milicije.
+
+II UNIFORMA
+
+Član 3
+Uniforma komunalnog milicionara sastoji se od:
+1. kape — bela boja sa tamno plavim ščitom i zlatnim grbom Grada;
+2. košulje — bela, kratkih ili dugih rukava;
+3. pantalona — tamno plave boje;
+4. jakne — tamno plave boje sa reflektujućim trakama;
+5. prsluka — tamno plavi sa reflektujućim oznakama;
+6. cipela — crne, kožne;
+7. kravate — tamno plave.
+
+III OZNAKE
+
+Član 4
+Oznake komunalnog milicionara su:
+1. grb Grada Beograda na levoj strani grudi;
+2. natpis "KOMUNALNA MILICIJA" na leđima jakne;
+3. oznaka čina na epoletama;
+4. identifikaciona pločica sa imenom i prezimenom.
+
+Član 5
+Čin komunalnog milicionara označava se zvezdicama na epoletama:
+- Komunalni milicionar: jedna zvezdica;
+- Komunalni milicionar I klase: dve zvezdice;
+- Stariji komunalni milicionar: tri zvezdice;
+- Mlađi komandir: jedna zvezdica (veća);
+- Komandir: dve zvezdice (veće);
+- Stariji komandir: tri zvezdice (veće).
+
+IV ZAVRŠNE ODREDBE
+
+Član 6
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:34, tip:'odluka', naziv:'Odluka o boji i načinu označavanja vozila i plovila i opremi komunalne milicije', broj:'Sl. list grada Beograda, br. 9/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom propisuje se boja i način označavanja službenih vozila i plovila komunalne milicije Grada Beograda, kao i propisana oprema.
+
+II VOZILA
+
+Član 2
+Službena vozila komunalne milicije su bele boje sa crvenim dijagonalnim trakama na bočnim stranama.
+Na bočnim stranama vozila ispisuje se natpis "KOMUNALNA MILICIJA" i grb Grada Beograda.
+
+Član 3
+Vozilo komunalne milicije opremljeno je:
+1. plavim svetlosnim uređajem za davanje znakova;
+2. zvučnim uređajem — sirenom;
+3. uređajem za radio-vezu;
+4. opremom za pružanje prve pomoći;
+5. foto-video opremom za dokumentovanje.
+
+III PLOVILA
+
+Član 4
+Plovila komunalne milicije su bele boje sa plavim trakama i natpisom "KOMUNALNA MILICIJA".
+Plovila su opremljena odgovarajućom opremom u skladu sa propisima o plovidbi.
+
+IV ZAVRŠNE ODREDBE
+
+Član 5
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:35, tip:'odluka', naziv:'Odluka o prečišćavanju i distribuciji vode', broj:'Sl. list grada Beograda, br. 23/05, 2/11, 29/14, 19/17, 74/19 i 4/22', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se uslovi i način prečišćavanja i distribucije vode za piće na teritoriji Grada Beograda, kao i prava i obaveze korisnika.
+
+Član 2
+Delatnost vodosnabdevanja obavlja javno komunalno preduzeće koje osniva Grad Beograd (u daljem tekstu: preduzeće).
+
+II USLOVI PRIKLJUČENJA
+
+Član 3
+Svaki vlasnik, odnosno korisnik objekta ima pravo na priključenje na vodovodnu mrežu pod uslovima utvrđenim ovom odlukom.
+Zahtev za priključenje podnosi se preduzeću uz prilaganje odgovarajuće dokumentacije.
+
+Član 4
+Preduzeće je dužno da izda uslove priključenja u roku od 15 dana od dana podnošenja urednog zahteva.
+Troškovi priključenja padaju na teret podnosioca zahteva.
+
+III KVALITET VODE
+
+Član 5
+Preduzeće je dužno da isporučuje vodu koja ispunjava propisane zdravstvene i tehničke standarde kvaliteta.
+Kontrolu kvaliteta vode vrše ovlašćene laboratorije.
+
+Član 6
+U slučaju privremenog pogoršanja kvaliteta vode preduzeće je dužno da o tome bez odlaganja obavesti korisnike.
+
+IV PRAVA I OBAVEZE KORISNIKA
+
+Član 7
+Korisnik ima pravo na:
+1. redovnu isporuku vode propisanog kvaliteta i pritiska;
+2. informacije o kvalitetu vode;
+3. reklamaciju na ispostavljeni račun u roku od 15 dana;
+4. naknadu štete zbog neredovne isporuke.
+
+Član 8
+Korisnik je dužan da:
+1. plaća naknadu za isporučenu vodu u propisanom roku;
+2. čuva vodomere i priključne uređaje;
+3. prijavi preduzeću svaki kvar na priključku;
+4. ne priključuje na instalacije uređaje koji mogu ugroziti kvalitet vode.
+
+V NAKNADA
+
+Član 9
+Naknada za isporučenu vodu utvrđuje se na osnovu izmerene količine potrošnje vodomером.
+Cenu vode utvrđuje Skupština Grada Beograda.
+
+VI NADZOR
+
+Član 10
+Nadzor nad primenom ove odluke vrši nadležni organ Gradske uprave i komunalna milicija.
+
+Član 11
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:36, tip:'odluka', naziv:'Odluka o odvođenju i prečišćavanju atmosferskih i otpadnih voda', broj:'Sl. list grada Beograda, br. 6/10, 29/14, 29/15, 19/17, 85/19 i 120/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuje se sistem odvođenja i prečišćavanja atmosferskih i otpadnih voda na teritoriji Grada Beograda.
+
+Član 2
+Delatnost odvođenja otpadnih voda obavlja javno komunalno preduzeće čiji je osnivač Grad Beograd.
+
+II PRIKLJUČENJE NA KANALIZACIJU
+
+Član 3
+Vlasnik objekta koji se nalazi u zoni kanalizacione mreže obavezan je da objekat priključi na javnu kanalizaciju.
+Rok za priključenje je 6 meseci od dana kad je mreža izgrađena u ulici.
+
+Član 4
+Zabranjeno je ispuštanje otpadnih voda u vodotokove, kanale, podzemne vode ili na javne površine bez prethodnog prečišćavanja.
+
+III INDUSTRIJSKE OTPADNE VODE
+
+Član 5
+Privredni subjekti koji ispuštaju industrijske otpadne vode dužni su da ih prečiste do propisanih graničnih vrednosti pre ispuštanja u kanalizaciju.
+Preduzeće može odbiti prijem industrijskih otpadnih voda koje ne ispunjavaju propisane uslove.
+
+IV ATMOSFERSKE VODE
+
+Član 6
+Odvođenje atmosferskih voda sa krovova i dvorišta mora se izvesti na način koji ne ugrožava javne površine i susedne objekte.
+Zabranjeno je spajanje odvoda atmosferskih voda sa fekalnom kanalizacijom.
+
+V NADZOR I KAZNENE ODREDBE
+
+Član 7
+Nadzor vrši nadležna inspekcija i komunalna milicija.
+Novčanom kaznom do 500.000 dinara kazniće se pravno lice koje ispušta otpadne vode suprotno odredbama ove odluke.
+
+Član 8
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:37, tip:'odluka', naziv:'Odluka o održavanju čistoće', broj:'Sl. list grada Beograda, br. 27/02, 11/05, 6/10-dr.odluka, 2/11, 10/11-dr.odluka, 42/12, 31/13, 44/14, 79/15, 19/17 i 71/19-dr.odluka', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuje se održavanje čistoće na javnim površinama i u zgradama na teritoriji Grada Beograda.
+
+II OBAVEZE FIZIČKIH I PRAVNIH LICA
+
+Član 2
+Vlasnici, korisnici i zakupci poslovnih i stambenih prostora dužni su da:
+1. redovno čiste deo trotoara ispred svog objekta u širini od najmanje 1,5 metara;
+2. u zimskim uslovima uklanjaju sneg i led u roku od 12 sati od prestanka padavina;
+3. ne bacaju otpatke van propisanih posuda za otpad;
+4. ne smeštaju robu, materijal ili opremu na javne površine.
+
+Član 3
+Zabranjeno je:
+1. bacati otpatke, papir, cigarete, flaše i drugi otpad na javnim površinama;
+2. pljuvati na javnim površinama;
+3. obavljati nuždu van propisanih mesta;
+4. prati vozila na javnim površinama;
+5. spaljivati otpad na javnim površinama.
+
+III JAVNA KOMUNALNA PREDUZEĆA
+
+Član 4
+Javno komunalno preduzeće za čistoću dužno je da:
+1. redovno prikuplja i odvozi komunalni otpad;
+2. čisti i pere javne saobraćajne površine;
+3. praznI posude za otpad prema utvrđenom rasporedu;
+4. u zimskim uslovima posipa pesak i so na klizavim površinama.
+
+IV POSUDE ZA OTPAD
+
+Član 5
+Domaćinstva i privredni subjekti dužni su da obezbede propisane posude za odlaganje otpada.
+Posude moraju biti postavljene na propisanom mestu i u ispravnom stanju.
+
+V NADZOR I KAZNENE ODREDBE
+
+Član 6
+Nadzor vrši komunalna milicija i komunalna inspekcija.
+
+Član 7
+Novčanom kaznom od 5.000 do 50.000 dinara kazniće se fizičko lice koje:
+1. baci otpad na javnoj površini;
+2. ne očisti deo trotoara ispred objekta;
+3. ne ukloni sneg u propisanom roku.
+Novčanom kaznom od 50.000 do 500.000 dinara kazniće se pravno lice za iste prekršaje.
+
+Član 8
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:38, tip:'odluka', naziv:'Odluka o upravljanju komunalnim, inertnim i neopasnim otpadom', broj:'Sl. list grada Beograda, br. 71/19, 78/19 i 26/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuje se upravljanje komunalnim, inertnim i neopasnim otpadom na teritoriji Grada Beograda.
+
+II SELEKTIVNO PRIKUPLJANJE
+
+Član 2
+Na teritoriji Grada uvodi se sistem selektivnog prikupljanja otpada.
+Stanovnici su dužni da odlažu otpad razvrstano u propisane posude ili na propisanim mestima:
+- zelena posuda: biootpad i organski otpad;
+- plava posuda: papir i karton;
+- žuta posuda: plastika i metal;
+- siva posuda: mešani komunalni otpad.
+
+Član 3
+Reciklažna dvorišta organizuju se na propisanim lokacijama za odlaganje kabastog otpada, elektronskog otpada, akumulatora, guma i opasnog otpada iz domaćinstava.
+
+III ZABRANA DIVLJIH DEPONIJA
+
+Član 4
+Zabranjeno je odlaganje otpada van propisanih mesta — divlje deponije.
+Vlasnik zemljišta na kome je formirana divlja deponija dužan je da je ukloni o svom trošku.
+Komunalna milicija vrši nadzor i nalaže uklanjanje divljih deponija.
+
+IV KABASTI OTPAD
+
+Član 5
+Kabasti otpad (nameštaj, bela tehnika i sl.) odlaže se na određenim mestima ili se uklanja posebnim kolima za kabasti otpad prema utvrđenom rasporedu.
+Zabranjeno je ostavljanje kabastog otpada pored kontejnera.
+
+V NADZOR I KAZNE
+
+Član 6
+Novčanom kaznom od 100.000 do 1.000.000 dinara kazniće se pravno lice koje formira divlju deponiju.
+Fizičko lice kazniće se novčanom kaznom od 10.000 do 100.000 dinara.
+
+Član 7
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:39, tip:'odluka', naziv:'Odluka o uređivanju i održavanju parkova, zelenih i rekreacionih površina', broj:'Sl. list grada Beograda, br. 12/01, 15/01, 11/05, 23/05, 29/07-dr.odluka, 2/11, 44/14, 17/15, 35/15, 19/17, 26/19, 106/20, 152/20 i 111/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se uslovi i način uređivanja, korišćenja i održavanja parkova, zelenih i rekreacionih površina na teritoriji Grada Beograda.
+
+II ZABRANE NA ZELENIM POVRŠINAMA
+
+Član 2
+Na javnim zelenim površinama zabranjeno je:
+1. oštećivati, uništavati ili uklanjati drveće, žbunje i cveće;
+2. kretati se vozilima bez odobrenja;
+3. parkirati vozila;
+4. odlagati otpad;
+5. uznemiravanje životinja koje žive na zelenim površinama;
+6. ložiti vatru;
+7. kampovati i postavljati privremene objekte bez dozvole;
+8. hvatati i uništavati ptice i druge životinje.
+
+Član 3
+Na dečjim igralištima u okviru zelenih površina zabranjeno je kretanje pasa bez povoca i prisustvo odraslih osoba bez dece.
+
+III OBAVEZE JKP
+
+Član 4
+Javno komunalno preduzeće nadležno za zelene površine dužno je da:
+1. redovno kosi travu prema utvrđenom rasporedu;
+2. orezuje drveće i žbunje;
+3. sadi i zamenjuje uginulo bilje;
+4. održava klupe, korpe za otpad i drugu opremu;
+5. prska i zaliva zasade u sušnom periodu.
+
+IV NADZOR I KAZNE
+
+Član 5
+Nadzor vrše komunalna milicija i komunalna inspekcija.
+Novčanom kaznom od 5.000 do 50.000 dinara kazniće se fizičko lice koje ošteti zelenilo ili parkira vozilo na zelenoj površini.
+
+Član 6
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:40, tip:'odluka', naziv:'Odluka o upravljanju grobljima, sahranjivanju i pogrebnoj delatnosti', broj:'Sl. list grada Beograda, br. 27/02, 30/03, 11/05, 18/11, 17/12, 44/14, 11/15, 61/15, 19/17, 138/20, 152/20 i 101/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se osnivanje, upravljanje i korišćenje grobalja, uslovi i postupak sahranjivanja, kao i obavljanje pogrebne delatnosti na teritoriji Grada Beograda.
+
+II UPRAVLJANJE GROBLJIMA
+
+Član 2
+Grobljima na teritoriji Grada Beograda upravlja javno komunalno preduzeće (u daljem tekstu: upravljač groblja).
+Upravljač groblja dužan je da održava groblje u urednom i dostojnom stanju.
+
+Član 3
+Na groblju se mora poštovati red i tišina.
+Zabranjeno je:
+1. oštećivati grobna mesta, nadgrobne spomenike i opremu groblja;
+2. unositi životinje na groblje;
+3. kampovati ili boraviti na groblju van radnog vremena;
+4. odlagati otpad van propisanih mesta.
+
+III SAHRANJIVANJE
+
+Član 4
+Sahranjivanje se vrši isključivo na grobljima predviđenim za tu namenu.
+Sahranjivanje se može izvršiti tek po pribavljanju propisane dokumentacije od nadležnog organa.
+
+Član 5
+Red sahranjivanja određuje upravljač groblja prema redosledu prijave.
+Porodično grobno mesto rezerviše se za jednu porodicu.
+
+IV POGREBNA DELATNOST
+
+Član 6
+Pogrebnu delatnost mogu obavljati pravna i fizička lica koja ispunjavaju uslove propisane zakonom i registrovana su za tu delatnost.
+Pogrebna preduzeća dužna su da pruže usluge dostojanstvene sahrane.
+
+V NADZOR
+
+Član 7
+Nadzor nad primenom ove odluke vrše nadležna inspekcija i komunalna milicija.
+
+Član 8
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:41, tip:'odluka', naziv:'Odluka o držanju domaćih životinja i kućnih ljubimaca na teritoriji grada Beograda', broj:'Sl. list grada Beograda, br. 37/11, 55/11, 34/14, 114/16-dr.odluka, 19/17 i 109/18', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se uslovi držanja domaćih životinja i kućnih ljubimaca na teritoriji Grada Beograda.
+
+II PSI
+
+Član 2
+Vlasnik psa dužan je da:
+1. registruje psa i obezbedi čipovanje;
+2. obavi obaveznu vakcinaciju protiv besnila;
+3. na javnoj površini drži psa na povocu;
+4. u liftu i zajedničkim prostorijama zgrada pas mora biti na povocu i imati brnjicu;
+5. ukloni izmete psa sa javnih i zajedničkih površina;
+6. obezbedi da pas ne ugrožava bezbednost građana.
+
+Član 3
+Opasni psi i psi opasnih rasa moraju biti na kratkom čvrstom povocu i imati brnjicu u svim javnim prostorima.
+Vlasnik opasnog psa dužan je da na ulazu u imanje istakne upozorenje.
+
+III MAČKE I DRUGE ŽIVOTINJE
+
+Član 4
+Vlasnik mačke dužan je da obezbedi da mačka ne uznemirava komšije i ne prlja zajedničke prostorije.
+Zabranjeno je držanje egzotičnih i divljih životinja u stanovima.
+
+IV NAPUŠTENE ŽIVOTINJE
+
+Član 5
+Napuštene pse i mačke hvata i zbrinjava JKP za zoohigijenu.
+Vlasnik koji pronađe svog ljubimca u prihvatilištu ima pravo da ga preuzme uz plaćanje troškova hvatanja i zbrinjavanja.
+
+V NADZOR I KAZNE
+
+Član 6
+Komunalna milicija vrši nadzor nad primenom ove odluke.
+Novčanom kaznom od 10.000 do 50.000 dinara kazniće se fizičko lice koje ne drži psa na povocu, ne ukloni izmete ili ne vakcimiše psa.
+
+Član 7
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:42, tip:'odluka', naziv:'Odluka o oglašavanju na teritoriji grada Beograda', broj:'Sl. list grada Beograda, br. 86/16, 126/16, 36/17, 96/17, 109/18, 26/19, 62/19, 17/20, 89/20, 106/20, 152/20, 39/21, 111/21 i 120/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se uslovi i način postavljanja sredstava za oglašavanje na teritoriji Grada Beograda.
+
+Član 2
+Sredstva za oglašavanje su: bilbordi, reklamni panoi, svetleće reklame, natpisi, transparenti, zastave, reklamni ormarići i druga sredstva kojim se vrši oglašavanje.
+
+II DOZVOLA ZA POSTAVLJANJE
+
+Član 3
+Postavljanje sredstava za oglašavanje vrši se na osnovu dozvole nadležnog organa Gradske uprave.
+Uz zahtev za dozvolu prilaže se: tehnička dokumentacija, opis sredstva, fotografija lokacije i dokaz o pravu korišćenja površine.
+
+Član 4
+Zabranjeno je postavljanje sredstava za oglašavanje:
+1. na fasadama i krovovima zgrada bez saglasnosti vlasnika;
+2. na drveću i zelenilu;
+3. na saobraćajnim znacima i opremi puta;
+4. na objektima zaštićenim kao kulturna dobra bez saglasnosti nadležnog zavoda;
+5. u zaštitnim pojasevima puteva.
+
+III NATPISI
+
+Član 5
+Poslovni subjekti dužni su da istaknu naziv firme i delatnost na vidnom mestu ispred poslovnog prostora.
+Natpis mora biti na srpskom jeziku i ćiriličnom pismu, a može biti i na stranom jeziku.
+
+IV PRIVREMENO OGLAŠAVANJE
+
+Član 6
+Postavljanje privremenih sredstava za oglašavanje (transparenti, zastave, balone i sl.) dozvoljeno je uz odobrenje nadležnog organa i na propisanim mestima.
+
+V NADZOR I UKLANJANJE
+
+Član 7
+Komunalna milicija vrši nadzor i nalaže uklanjanje nepropisno postavljenih sredstava za oglašavanje.
+Troškovi uklanjanja padaju na teret vlasnika sredstva.
+
+Član 8
+Novčanom kaznom od 100.000 do 1.000.000 dinara kazniće se pravno lice koje postavi sredstvo za oglašavanje bez dozvole.
+
+Član 9
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:43, tip:'odluka', naziv:'Odluka o javnim parkiralištima', broj:'Sl. list grada Beograda, br. 12/10-prečišćen tekst, 37/11, 42/11-ispr., 11/14, 30/14, 34/14, 89/14, 96/16, 36/17, 118/18, 26/19, 52/19, 65/19, 152/20, 9/21 i 111/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuje se korišćenje javnih parkirališta na teritoriji Grada Beograda, naknada za parkiranje i postupanje sa nepropisno parkiranim vozilima.
+
+Član 2
+Javnim parkiralištima upravlja preduzeće određeno od strane Skupštine Grada (u daljem tekstu: preduzeće).
+
+II ZONE I NAKNADA
+
+Član 3
+Javna parkirališta razvrstavaju se u zone prema lokaciji i obimu saobraćaja:
+- Zona A (crvena): centralna zona, najviša cena;
+- Zona B (žuta): šira centralna zona;
+- Zona C (zelena): perifernija zona, najniža cena.
+
+Član 4
+Naknada za parkiranje plaća se:
+1. uplatatom u parking automat;
+2. SMS porukom na propisani broj;
+3. mobilnom aplikacijom preduzeća.
+Cene parkiranja utvrđuje Skupština Grada Beograda.
+
+III PARKING KARTA
+
+Član 5
+Korisnik može kupiti mesečnu, tromesečnu ili godišnju parking kartu za određenu zonu.
+Rezidenti mogu kupiti povlašćenu parking kartu za zonu u kojoj stanuju.
+
+IV NEPROPISNO PARKIRANJE
+
+Član 6
+Kada je vozilo parkirano suprotno propisima komunalni milicionar ovlašćen je da:
+1. izda prekršajni nalog;
+2. naloži postavljanje uređaja za blokiranje točka (pajser);
+3. naloži uklanjanje vozila prinudnim putem.
+
+Član 7
+Vlasnik vozila sa postavljenim pajserom dužan je da plati novčanu kaznu i naknadu za postavljanje i uklanjanje pajsera.
+Vozilo blokirano pajserom ne sme se pomerati do uklanjanja uređaja.
+
+V LICA SA INVALIDITETOM
+
+Član 8
+Lica sa invaliditetom koja poseduju važeću parking karticu mogu besplatno koristiti obeležena parking mesta.
+Zabranjeno je parkiranje na mestima za lica sa invaliditetom bez odgovarajuće parking kartice.
+
+VI NADZOR
+
+Član 9
+Nadzor vrše komunalna milicija i parking kontrolori preduzeća.
+
+Član 10
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:44, tip:'odluka', naziv:'Odluka o postavljanju privremenih objekata na teritoriji grada Beograda', broj:'Sl. list grada Beograda, br. 17/15, 43/15, 71/15, 126/16, 26/19, 152/20, 94/21, 101/21 i 111/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se uslovi, postupak i način postavljanja privremenih objekata na javnim površinama i površinama u javnom korišćenju na teritoriji Grada Beograda.
+
+Član 2
+Privremeni objekti u smislu ove odluke su: kiosci, montažno-demontažni objekti, paviljoni, šatori i drugi objekti koji se mogu ukloniti bez oštećenja površine na kojoj su postavljeni.
+
+II DOZVOLA
+
+Član 3
+Postavljanje privremenih objekata vrši se na osnovu odobrenja nadležnog organa Gradske uprave.
+Uz zahtev se prilaže:
+1. opis objekta sa tehničkom dokumentacijom;
+2. fotografija lokacije;
+3. dokaz o plaćanju naknade.
+
+Član 4
+Odobrenje se izdaje na određeni rok, najduže do 5 godina.
+Po isteku roka vlasnik je dužan da ukloni objekat o svom trošku.
+
+III USLOVI POSTAVLJANJA
+
+Član 5
+Privremeni objekat mora biti:
+1. estetski prihvatljiv i usklađen sa okolinom;
+2. bezbedan za korisnike i prolaznike;
+3. lako uklonjiv;
+4. u skladu sa Katalogom urbane opreme.
+
+Član 6
+Zabranjeno je postavljanje privremenih objekata:
+1. na mestima koja ometaju saobraćaj i pešački prolaz;
+2. ispred ulaza u zgradu i kolskog ulaza;
+3. na zelenim površinama;
+4. na mestima određenim za parkiranje vozila.
+
+IV NADZOR I UKLANJANJE
+
+Član 7
+Komunalna milicija vrši nadzor nad privremenim objektima.
+Nepropisno postavljeni objekt uklanja se na trošak vlasnika.
+
+Član 8
+Novčanom kaznom od 100.000 do 1.000.000 dinara kazniće se pravno lice koje postavi privremeni objekat bez odobrenja.
+
+Član 9
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:45, tip:'odluka', naziv:'Odluka o postavljanju tezgi i drugih pokretnih privremnih objekata', broj:'Sl. list grada Beograda, br. 17/15, 43/15, 71/15, 26/19, 152/20 i 101/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se uslovi i način postavljanja tezgi, pokretnih trafika i drugih pokretnih privremenih prodajnih objekata na javnim površinama Beograda.
+
+II DOZVOLA
+
+Član 2
+Postavljanje tezgi i pokretnih objekata vrši se na osnovu odobrenja nadležnog organa, uz plaćanje propisane naknade.
+Tezge se mogu postavljati samo na mestima određenim planom postavljanja.
+
+Član 3
+Na tezgama je dozvoljena prodaja:
+1. novina, časopisa i knjiga;
+2. cveća i sadnica;
+3. sezonskog voća i povrća;
+4. suvenira i rukotvorina;
+5. hrane brze pripreme na propisanim mestima.
+
+III USLOVI
+
+Član 4
+Tezga mora biti:
+1. čista i uredna;
+2. opremljena kanticom za otpad;
+3. uklonjena posle radnog vremena ili u propisano vreme.
+
+Član 5
+Zabranjeno je postavljanje tezgi:
+1. koje ometaju pešački saobraćaj;
+2. na udaljenosti manjoj od 5 metara od ugla ulice;
+3. ispred ulaza u zgradu.
+
+IV NADZOR
+
+Član 6
+Komunalna milicija vrši nadzor i nalaže uklanjanje nepropisno postavljenih tezgi.
+
+Član 7
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:46, tip:'odluka', naziv:'Odluka o pijacama', broj:'Sl. list grada Beograda, br. 9/01, 11/05, 23/05, 2/11, 34/14 i 19/17', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuje se osnivanje, rad i korišćenje pijaca na teritoriji Grada Beograda.
+
+Član 2
+Pijacama upravlja javno komunalno preduzeće (upravljač pijace).
+Upravljač utvrđuje kućni red pijace i stara se o njegovom sprovođenju.
+
+II RADNO VREME
+
+Član 3
+Pijace rade u skladu sa radnim vremenom koje utvrđuje upravljač pijace, u dogovoru sa nadležnim organom Gradske uprave.
+Radnim danima: od 06:00 do 20:00.
+Subotom: od 06:00 do 18:00.
+Nedeljom i praznicima: prema posebnom rasporedu.
+
+III RED NA PIJACI
+
+Član 4
+Prodavci na pijaci dužni su da:
+1. prodaju robu samo sa propisanog mesta;
+2. istaknu vidljivo cenu svake robe;
+3. poseduju propisanu dokumentaciju o poreklu robe;
+4. održavaju čistoću prodajnog mesta;
+5. poštuju propise o higijeni hrane.
+
+Član 5
+Na pijaci je zabranjeno:
+1. prodavati robu bez prethodne prijave upravljaču;
+2. zauzimati tuđe prodajno mesto;
+3. glasno vikati i uznemiravati kupce;
+4. prodavati robu van propisanog mesta.
+
+IV DIVLJA TRGOVINA
+
+Član 6
+Zabranjeno je prodavati robu ispred pijace i na javnim površinama bez dozvole.
+Komunalna milicija vrši nadzor i nalaže uklanjanje nepropisne prodaje.
+
+V NADZOR
+
+Član 7
+Nadzor vrše komunalna milicija, tržišna inspekcija i sanitarna inspekcija.
+
+Član 8
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:47, tip:'odluka', naziv:'Odluka o taksi prevozu', broj:'Sl. list grada Beograda, br. 126/16, 29/21 i 71/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se uslovi obavljanja taksi prevoza putnika na teritoriji Grada Beograda.
+
+II USLOVI ZA OBAVLJANJE
+
+Član 2
+Taksi prevoz može obavljati pravno lice ili preduzetnik koji poseduje:
+1. licencu za obavljanje taksi prevoza;
+2. taksimetar sa važećim overavanjem;
+3. vozilo koje ispunjava tehničke uslove;
+4. identifikacionu nalepnicu sa brojem vozila.
+
+Član 3
+Taksi vozilo mora biti opremljeno:
+1. ispravnim taksimetrom;
+2. svetlosnom oznakom "TAXI" na krovu;
+3. vidno istaknutim cenovnikom;
+4. identifikacionom oznakom vozača.
+
+III OBAVEZE VOZAČA
+
+Član 4
+Vozač taksi vozila dužan je da:
+1. preveze putnika do tražene destinacije;
+2. naplati prevoz prema taksimetru;
+3. izda račun na zahtev putnika;
+4. bude ljubazan i uredan;
+5. ne puši u vozilu tokom prevoza.
+
+Član 5
+Zabranjeno je:
+1. naplativati veću cenu od one na taksimetru;
+2. odbijati prevoz bez opravdanog razloga;
+3. vrbovati putnike na aerodromu i autobuskim stanicama van propisanih mesta.
+
+IV TAKSI STAJALIŠTE
+
+Član 6
+Taksi vozila čekaju putnike isključivo na propisanim taksi stajalištima.
+Zabranjeno je stajanje taksi vozila van stajališta radi čekanja putnika.
+
+V NADZOR
+
+Član 7
+Komunalna milicija vrši nadzor nad primenom ove odluke, kontroliše ispravnost taksimetara i poštovanje propisa.
+
+Član 8
+Novčanom kaznom od 50.000 do 150.000 dinara kazniće se preduzetnik koji obavlja taksi prevoz bez licence ili suprotno propisima.
+
+Član 9
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:48, tip:'odluka', naziv:'Odluka o postavljanju bašte ugostiteljskog objekta na teritoriji grada Beograda', broj:'Sl. list grada Beograda, br. 11/14, 25/14-ispr., 34/14, 2/15, 29/15, 63/16, 118/18, 10/19, 26/19, 17/20, 50/20, 89/20, 152/20, 9/21 i 101/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se uslovi i način postavljanja letnih bašti ugostiteljskih objekata na javnim površinama i površinama u javnom korišćenju na teritoriji Beograda.
+
+II DOZVOLA
+
+Član 2
+Bašta se postavlja na osnovu odobrenja nadležnog organa Gradske uprave.
+Odobrenje se izdaje na period od 1. marta do 31. oktobra tekuće godine.
+
+Član 3
+Uz zahtev za odobrenje prilaže se:
+1. skica bašte sa merama i opisom opreme;
+2. fotografija lokacije;
+3. saglasnost vlasnika zgrade ako se bašta postavlja ispred objekta;
+4. dokaz o plaćanju komunalne naknade.
+
+III USLOVI
+
+Član 4
+Bašta mora biti:
+1. estetski prihvatljiva i uredna;
+2. opremljena čvrstim nameštajem odgovarajuće boje;
+3. ograđena ili vidno označena;
+4. postavljena tako da ne ometa pešački saobraćaj — slobodan pešački prolaz ne sme biti manji od 1,6 m.
+
+Član 5
+U bašti je zabranjeno:
+1. postavljati muzičke uređaje bez saglasnosti nadležnog organa;
+2. raditi duže od propisanog radnog vremena;
+3. prodavati alkohol maloletnima.
+
+IV RADNO VREME
+
+Član 6
+Bašte ugostiteljskih objekata rade prema odredbama odluke o radnom vremenu ugostiteljskih objekata.
+Bašte u stambenim zonama moraju prestati sa radom najkasnije u 23:00 časa.
+
+V NADZOR
+
+Član 7
+Komunalna milicija vrši nadzor i nalaže uklanjanje nepropisno postavljenih bašti.
+Bašta se mora ukloniti po isteku odobrenja ili na zahtev komunalne milicije.
+
+Član 8
+Novčanom kaznom od 100.000 do 500.000 dinara kazniće se pravno lice koje postavi baštu bez odobrenja.
+
+Član 9
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:49, tip:'odluka', naziv:'Odluka o radnom vremenu zanatstva i trgovine na teritoriji grada Beograda', broj:'Sl. list grada Beograda, br. 31/2013, 22/2014, 82/15 i 114/16', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom utvrđuje se radno vreme zanatskih i trgovinskih radnji na teritoriji Grada Beograda.
+
+II RADNO VREME
+
+Član 2
+Zanatske i trgovinske radnje mogu raditi:
+- Radnim danima (ponedeljak—petak): od 06:00 do 21:00;
+- Subotom: od 06:00 do 20:00;
+- Nedeljom: od 08:00 do 18:00;
+- Praznicima: od 08:00 do 15:00.
+
+Član 3
+Prodavnice prehrambenih proizvoda i kiosci mogu raditi neprekidno (0—24 časa) svim danima u sedmici, pod uslovom da ne narušavaju javni red i mir i da poštuju propise o buci.
+
+Član 4
+Tržni centri mogu raditi od 08:00 do 22:00 svim danima.
+
+III IZUZECI
+
+Član 5
+Dežurne apoteke i benzinske pumpe mogu raditi 24 časa dnevno.
+Na posebnim lokacijama u turističkim zonama može se odobriti produženo radno vreme.
+
+IV NADZOR
+
+Član 6
+Komunalna milicija vrši nadzor nad poštovanjem radnog vremena.
+Novčanom kaznom od 50.000 do 200.000 dinara kazniće se pravno lice koje radi van propisanog radnog vremena.
+
+Član 7
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:50, tip:'odluka', naziv:'Odluka o radnom vremenu ugostiteljskih objekata na teritoriji grada Beograda', broj:'Sl. list grada Beograda, br. 86/14-prečišćen tekst, 86/16, 19/17, 118/18, 101/19, 106/20, 71/21 i 120/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom utvrđuje se radno vreme ugostiteljskih objekata na teritoriji Grada Beograda.
+
+II KATEGORIJE OBJEKATA I RADNO VREME
+
+Član 2
+Kafići, restorani i slični ugostiteljski objekti mogu raditi:
+- Radnim danima i nedeljom: od 07:00 do 24:00;
+- Petkom i subotom: od 07:00 do 01:00 narednog dana.
+
+Član 3
+Noćni klubovi, diskoteke i kafane sa muzičkim programom mogu raditi:
+- Radnim danima: do 02:00;
+- Vikendom (petak-subota): do 04:00.
+
+Član 4
+Ugostiteljski objekti u stambenim zgradama moraju prestati sa radom najkasnije u 23:00 časa svakog dana.
+
+Član 5
+Letnje bašte ugostiteljskih objekata u stambenim zonama moraju prestati sa radom najkasnije u 23:00 časa.
+
+III POSEBNI SLUČAJEVI
+
+Član 6
+Na Dan Beograda, Novu godinu i druge javne praznike Skupštinska odluka može odobriti produženo radno vreme.
+
+Član 7
+Ugostiteljski objekti u hotelima mogu raditi neprekidno radi usluge gostima hotela.
+
+IV NADZOR
+
+Član 8
+Komunalna milicija vrši nadzor nad poštovanjem radnog vremena.
+Pri prekoračenju radnog vremena milicionar izdaje prekršajni nalog i može narediti zatvaranje objekta.
+
+Član 9
+Novčanom kaznom od 100.000 do 500.000 dinara kazniće se pravno lice koje radi van propisanog radnog vremena.
+Fizičko lice kazniće se novčanom kaznom od 10.000 do 50.000 dinara.
+
+Član 10
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:51, tip:'odluka', naziv:'Odluka o javnom linijskom prevozu putnika na teritoriji grada Beograda', broj:'Sl. list grada Beograda, br. 61/09, 10/11, 55/11, 69/14, 2/15, 86/16, 89/20, 106/20, 22/21, 111/21 i 19/22', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuje se organizacija i uslovi obavljanja javnog linijskog prevoza putnika na teritoriji Grada Beograda.
+
+II ORGANIZACIJA PREVOZA
+
+Član 2
+Javni linijski prevoz putnika organizuje i uređuje organ nadležan za saobraćaj Gradske uprave.
+Prevoz obavlja javno gradsko saobraćajno preduzeće i drugi prevoznici koji dobiju licencu.
+
+Član 3
+Red vožnje utvrđuje organ nadležan za saobraćaj i objavljuje se na propisanim mestima i u digitalnom obliku.
+Svaka promena reda vožnje mora biti objavljena najmanje 5 dana unapred.
+
+III PRAVA PUTNIKA
+
+Član 4
+Putnik ima pravo na:
+1. prevoz prema objavljenom redu vožnje;
+2. informaciju o redu vožnje i cenama;
+3. bezbednost tokom prevoza;
+4. prigovor u slučaju nepravilnosti.
+
+Član 5
+Putnik je dužan da:
+1. poseduje važeću kartu ili paušalnu kartu;
+2. pokaže kartu kontroloru na zahtev;
+3. ne uznemirava vozača i putnika;
+4. ne konzumira hranu i alkohol u vozilu.
+
+IV KONTROLA KARATA
+
+Član 6
+Kontrolu karata vrše ovlašćeni kontrolori.
+Putnik bez karte dužan je da plati kaznu u propisanom iznosu.
+
+V NADZOR
+
+Član 7
+Komunalna milicija prati poštovanje reda u javnom prevozu i sarađuje sa prevoznicima.
+
+Član 8
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:52, tip:'odluka', naziv:'Odluka o snabdevanju toplotnom energijom u gradu Beogradu', broj:'Sl. list grada Beograda, br. 43/07, 2/11, 29/14, 19/17, 26/19, 101/19 i 65/20', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se uslovi i način snabdevanja toplotnom energijom na teritoriji Grada Beograda.
+
+Član 2
+Delatnost snabdevanja toplotnom energijom obavlja javno komunalno preduzeće čiji je osnivač Grad Beograd.
+
+II PRIKLJUČENJE
+
+Član 3
+Vlasnik stambenog ili poslovnog prostora u zgradama koje su priključene na sistem daljinskog grejanja ima pravo na priključenje.
+Priključenje se vrši na osnovu zahteva i pod uslovima koje utvrđuje preduzeće.
+
+III PRAVA I OBAVEZE KORISNIKA
+
+Član 4
+Korisnik ima pravo na:
+1. redovnu isporuku toplotne energije u grejnoj sezoni;
+2. informacije o potrošnji;
+3. prigovor na račun u roku od 15 dana od prijema.
+
+Član 5
+Korisnik je dužan da:
+1. plaća mesečnu naknadu za toplotnu energiju;
+2. ne menja samovoljno instalacije grejanja;
+3. ne priključuje na sistem objekte koji nisu predviđeni ugovorom.
+
+IV GREJNA SEZONA
+
+Član 6
+Grejna sezona traje od 15. oktobra do 15. aprila.
+Preduzeće može produžiti ili skratiti sezonu u zavisnosti od vremenskih uslova.
+Minimalna temperatura u prostoru iznosi 18°C za stambene prostore.
+
+V NADZOR
+
+Član 7
+Nadzor vrše nadležna inspekcija i komunalna milicija.
+
+Član 8
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:53, tip:'odluka', naziv:'Odluka o podizanju i održavanju spomenika i skulpturalnih dela na teritoriji grada Beograda', broj:'Sl. list grada Beograda, br. 3/00, 19/14, 19/17', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se uslovi i postupak podizanja, uklanjanja i održavanja javnih skulptura i spomenika na teritoriji Grada Beograda.
+
+II POSTUPAK ODOBRAVANJA
+
+Član 2
+Postavljanje novog javnog spomenika ili skulpture vrši se na osnovu odluke Skupštine Grada, po pribavljenom mišljenju Komisije za podizanje i uklanjanje javnih skulptura.
+
+Član 3
+Inicijativu za podizanje javne skulpture ili spomenika može podneti svako pravno ili fizičko lice.
+Komisija ocenjuje umetnički, kulturni i urbanistički značaj dela.
+
+III ODRŽAVANJE
+
+Član 4
+Vlasnik javnog prostora na kome se nalazi skulptura ili spomenik dužan je da ga redovno održava.
+Oštećenje ili nestajanje javne skulpture prijavljuje se nadležnoj službi Gradske uprave.
+
+IV ZAŠTITA
+
+Član 5
+Zabranjeno je oštećivati, prljati, pisati po skulpturama i spomenicima.
+Komunalna milicija vrši nadzor nad zaštitom javnih skulptura.
+
+Član 6
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:54, tip:'odluka', naziv:'Odluka o upotrebi imena, grba i zastave grada Beograda', broj:'Sl. list grada Beograda, br. 37/16', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se uslovi upotrebe imena, grba i zastave Grada Beograda.
+
+II GROB I ZASTAVA
+
+Član 2
+Grb Grada Beograda je: na crvenom štitu srebrni krst oko koga su četiri srebrna ocila.
+Zastava Grada je crvena sa grbom u centru.
+
+III UPOTREBA
+
+Član 3
+Ime, grb i zastavu Grada mogu koristiti organi i organizacije Grada, kao i pravna i fizička lica uz prethodno pribavljenu saglasnost gradonačelnika.
+
+Član 4
+Zabranjeno je koristiti ime, grb i zastavu Grada:
+1. bez saglasnosti gradonačelnika;
+2. u komercijalne svrhe bez dozvole;
+3. na način koji bi vređao ugled Grada;
+4. u izmenjenoj ili iskrivljenoj formi.
+
+IV NADZOR
+
+Član 5
+Komunalna milicija vrši nadzor nad primenom ove odluke.
+Novčanom kaznom kazniće se lice koje nepropisno upotrebi simbol Grada.
+
+Član 6
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:55, tip:'odluka', naziv:'Odluka o postavljanju balon-hala sportske namene na teritoriji grada Beograda', broj:'Sl. list grada Beograda, br. 10/11, 51/11, 10/14, 19/17', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se uslovi postavljanja, korišćenja i uklanjanja naduvanih sportskih hala (balon-hala) na teritoriji Grada Beograda.
+
+II DOZVOLA
+
+Član 2
+Postavljanje balon-hale vrši se na osnovu odobrenja nadležnog organa Gradske uprave.
+Uz zahtev prilaže se tehnička dokumentacija, dokaz o vlasništvu ili pravu korišćenja parcele i saglasnost vatrogasne službe.
+
+III USLOVI
+
+Član 3
+Balon-hala mora ispunjavati tehničke i bezbednosne uslove propisane za privremene objekte.
+Mora biti opremljena protivpožarnom opremom i propisanim izlazima za nuždu.
+
+Član 4
+Balon-hala se može koristiti samo u sportske svrhe.
+Rok postavljanja odobrava se na period od jedne do tri godine uz mogućnost obnavljanja.
+
+IV NADZOR
+
+Član 5
+Komunalna milicija vrši nadzor i može narediti hitno uklanjanje balon-hale ako ugrožava bezbednost.
+
+Član 6
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:56, tip:'odluka', naziv:'Odluka o postavljanju privremenih objekata za obavljanje menjačkih poslova na javnim površinama', broj:'Sl. list grada Beograda, br. 15/00, 27/01, 33/03, 11/05, 9/06, 24/06 i 2/11', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se uslovi postavljanja privremenih objekata za obavljanje menjačkih poslova na javnim površinama Beograda.
+
+II DOZVOLA
+
+Član 2
+Menjačnica na javnoj površini postavlja se na osnovu odobrenja nadležnog organa.
+Menjačnica mora biti na lokaciji određenoj planom postavljanja.
+
+III USLOVI
+
+Član 3
+Menjačnica mora biti:
+1. dimenzija propisanih odlukom;
+2. estetski prihvatljiva i uredna;
+3. opremljena propisanom opremom (trezor, alarmni sistem);
+4. vidljivo označena nazivom i radnim vremenom.
+
+Član 4
+Radno vreme menjačnica utvrđuje nadležna banka u skladu sa propisima.
+
+IV NADZOR
+
+Član 5
+Komunalna milicija vrši nadzor nad postavljanjem i radom menjačnica.
+Nepropisno postavljena menjačnica uklanja se na trošak vlasnika.
+
+Član 6
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:57, tip:'odluka', naziv:'Odluka o postavljanju plutajućih objekata na vodnom zemljištu na teritoriji grada Beograda', broj:'Sl. list grada Beograda, br. 37/21 i 4/22', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se uslovi i postupak postavljanja plutajućih objekata na vodnom zemljištu na teritoriji Grada Beograda.
+
+Član 2
+Plutajući objekti su: splavovi, pontoni, čamci na stalnom vezu i drugi objekti koji plutaju na vodi i koriste se u ugostiteljske, turističke ili druge svrhe.
+
+II DOZVOLA
+
+Član 3
+Postavljanje plutajućeg objekta vrši se na osnovu odobrenja nadležnog organa Gradske uprave, uz saglasnost republičkog organa nadležnog za vodoprivredu.
+Uz zahtev prilaže se tehnička dokumentacija, dokaz o bezbednosti plovila i plan zaštite od požara.
+
+III USLOVI
+
+Član 4
+Plutajući objekat mora:
+1. ispunjavati tehničke uslove za sigurnu eksploataciju;
+2. biti opremljen sistemom za prečišćavanje otpadnih voda;
+3. ne ugrožavati plovni put;
+4. biti vidno označen.
+
+Član 5
+Zabranjeno je ispuštanje otpadnih voda i otpada u reku.
+
+IV NADZOR
+
+Član 6
+Komunalna milicija i inspekcija za vodoprivredu vrše nadzor.
+Nepropisno postavljeni objekat uklanja se na trošak vlasnika.
+
+Član 7
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:58, tip:'odluka', naziv:'Odluka o obavljanju delatnosti zoohigijene na teritoriji grada Beograda', broj:'Sl. list grada Beograda, br. 114/16 i 60/19', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuje se obavljanje delatnosti zoohigijene na teritoriji Grada Beograda.
+
+Član 2
+Delatnost zoohigijene obuhvata:
+1. hvatanje i zbrinjavanje napuštenih pasa i mačaka;
+2. smeštaj i negu životinja u prihvatilištu;
+3. sterilizaciju i kastraciju napuštenih životinja;
+4. uklanjanje uginulih životinja sa javnih površina;
+5. dezinsekciju i deratizaciju.
+
+II PRIHVATILIŠTE
+
+Član 3
+Prihvatilište za napuštene životinje obezbeđuje Grad Beograd.
+Životinje se u prihvatilištu čuvaju najmanje 60 dana pre nego što se odluči o njihovoj daljoj sudbini.
+
+Član 4
+Vlasnik koji pronađe svog ljubimca u prihvatilištu ima pravo da ga preuzme uz plaćanje troškova hvatanja i zbrinjavanja.
+Usvajanje napuštenih životinja podstiče se i organizuje od strane preduzeća.
+
+III UGINULE ŽIVOTINJE
+
+Član 5
+Uginule životinje na javnim površinama uklanja preduzeće u roku od 24 časa od prijave.
+Uklanjanje uginulih životinja na privatnim površinama vrši vlasnik o svom trošku.
+
+IV NADZOR
+
+Član 6
+Komunalna milicija vrši nadzor i prima prijave građana u vezi sa napuštenim i izgubljenima životinjama.
+
+Član 7
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:59, tip:'odluka', naziv:'Odluka o čišćenju grafita', broj:'Sl. list grada Beograda, br. 60/19', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se obaveze uklanjanja grafita sa fasada, ograda i javnih površina na teritoriji Grada Beograda.
+
+II OBAVEZE VLASNIKA
+
+Član 2
+Vlasnik zgrade ili ograde dužan je da ukloni grafit u roku od 15 dana od dana nastanka, odnosno od dana kada mu je komunalni milicionar ili komunalni inspektor naložio uklanjanje.
+
+Član 3
+Vlasnik koji ne ukloni grafit u propisanom roku, uklanjanje se vrši o trošku vlasnika putem komunalnog preduzeća.
+
+III ZABRANE
+
+Član 4
+Zabranjeno je ispisivanje i crtanje grafita na:
+1. fasadama i zidovima zgrada;
+2. javnim površinama i opremi;
+3. objektima i uređajima u javnoj upotrebi;
+4. zaštićenim kulturnim dobrima.
+
+IV NADZOR
+
+Član 5
+Komunalna milicija vrši nadzor i nalaže uklanjanje grafita u propisanom roku.
+Komunalni milicionar može fotografisati grafit kao dokaz prekršaja.
+
+Član 6
+Novčanom kaznom od 50.000 do 150.000 dinara kazniće se pravno lice koje ne ukloni grafit u roku.
+Fizičko lice kazniće se novčanom kaznom od 5.000 do 50.000 dinara.
+Lice koje ispiše grafit kazniće se novčanom kaznom od 10.000 do 100.000 dinara.
+
+Član 7
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:60, tip:'odluka', naziv:'Odluka o opštim pravilima kućnog reda u stambenim i stambeno-poslovnim zgradama', broj:'Sl. list grada Beograda, br. 101/19 i 71/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se opšta pravila kućnog reda u stambenim i stambeno-poslovnim zgradama na teritoriji Grada Beograda.
+
+Član 2
+Stanar u smislu ove odluke je vlasnik ili zakupac posebnog dela zgrade, kao i lica koja s njima stanuju.
+
+II TIŠINA I MIR
+
+Član 3
+U zgradama se mora poštovati noćna tišina:
+- od 22:00 do 07:00 časa radnim danima;
+- od 23:00 do 08:00 časa vikendom i praznicima.
+
+Član 4
+Zabranjeno je u vreme tišine:
+1. glasno svirati muziku ili imati uključene uređaje koji remete mir;
+2. glasno razgovarati u hodniku, na hodniku i terasi;
+3. izvoditi radove koji proizvode buku (bušenje, kucanje i sl.).
+Radovi koji proizvode buku dozvoljeni su radnim danima od 08:00 do 20:00.
+
+III ČISTOĆA
+
+Član 5
+Stanari su dužni da:
+1. održavaju čistoću u svom stanu i ispred stana;
+2. ne odlažu otpad na hodniku, stepeništu i u podrumu;
+3. otpad odlažu isključivo u propisane posude;
+4. ne prljaju lift i zajedničke prostorije.
+
+IV KORIŠĆENJE ZAJEDNIČKIH PROSTORIJA
+
+Član 6
+Zajedničke prostorije (hodnik, stepenište, podrum, ostava) koriste se isključivo u skladu sa njihovom namenom.
+Zabranjeno je ostavljati kočije, bicikle i predmete na hodniku i stepeništu bez dozvole skupštine stanara.
+
+V KUĆNI LJUBIMCI
+
+Član 7
+Kućni ljubimci moraju biti na povocu u liftu i zajedničkim prostorijama.
+Vlasnik je dužan da odmah ukloni izmete ljubimca sa zajedničkih površina.
+
+VI NADZOR
+
+Član 8
+Komunalna milicija i komunalna inspekcija vrše nadzor nad primenom ove odluke.
+Novčanom kaznom od 5.000 dinara kazniće se fizičko lice koje remeti noćni mir ili ne drži čistoću.
+
+Član 9
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:61, tip:'odluka', naziv:'Odluka o obezbeđivanju uslova za uređivanje, upotrebu, unapređenje i zaštitu kompleksa Beogradske tvrđave i parka Kalemegdan', broj:'Sl. list grada Beograda, br. 130/20', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se posebni uslovi korišćenja, zaštite i upravljanja kompleksom Beogradske tvrđave i parka Kalemegdan.
+
+II ZABRANE
+
+Član 2
+Na prostoru Beogradske tvrđave i parka Kalemegdan zabranjeno je:
+1. ulazak motornih vozila bez posebne dozvole;
+2. obavljanje komercijalne delatnosti bez odobrenja;
+3. oštećivanje zidina, bedema i istorijskih objekata;
+4. ispisivanje grafita i natpisa;
+5. odlaganje otpada van propisanih mesta;
+6. kampovanje i postavljanje privremenih objekata bez dozvole;
+7. hvatanje ili uznemiravati životinje.
+
+III POSEBAN REŽIM
+
+Član 3
+Upravljanje kompleksom vrši javno preduzeće ili ustanova određena od strane Skupštine Grada.
+Upravljač utvrđuje interni red i raspored korišćenja prostora.
+
+Član 4
+Organizovanje manifestacija, koncerata i snimanja na prostoru tvrđave vrši se uz prethodno odobrenje upravljača i Zavoda za zaštitu kulturnih dobara.
+
+IV NADZOR
+
+Član 5
+Komunalna milicija vrši nadzor i obezbeđuje poštovanje posebnog režima na prostoru tvrđave.
+
+Član 6
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:62, tip:'odluka', naziv:'Odluka o postavljanju sistema javnih bicikala na teritoriji grada Beograda', broj:'Sl. list grada Beograda, br. 103/18, 118/18 i 111/21', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuje se postavljanje i korišćenje sistema javnih bicikala (bike-sharing) na teritoriji Grada Beograda.
+
+II SISTEM JAVNIH BICIKALA
+
+Član 2
+Sistem javnih bicikala obuhvata: stanice za iznajmljivanje bicikala, bicikle i prateću infrastrukturu.
+Operator sistema određuje se putem javnog konkursa ili javno-privatnog partnerstva.
+
+III STANICE
+
+Član 3
+Lokacije stanica utvrđuje nadležni organ Gradske uprave u saradnji sa operatorom.
+Stanice se postavljaju na javnim površinama bez naknade, uz plaćanje komunalne takse.
+
+IV KORIŠĆENJE
+
+Član 4
+Bicikli su dostupni svim korisnicima uz registraciju i plaćanje propisane naknade.
+Sistem radi 24 časa dnevno, 365 dana godišnje.
+
+Član 5
+Korisnik je dužan da:
+1. vozi bicikl bezbedno i u skladu sa saobraćajnim propisima;
+2. vrati bicikl na propisanu stanicu;
+3. prijavi oštećenje bicikla operatoru;
+4. nadoknadi štetu za izgubljen ili oštećen bicikl.
+
+V NADZOR
+
+Član 6
+Komunalna milicija vrši nadzor nad pravilnim korišćenjem sistema javnih bicikala i stanica.
+
+Član 7
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:63, tip:'odluka', naziv:'Odluka o postavljanju i uklanjanju objekta za deponovanje i separaciju rečnih agregata na vodnom zemljištu', broj:'Sl. list grada Beograda, br. 26/19', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom uređuju se uslovi i postupak postavljanja i uklanjanja objekata za deponovanje i separaciju rečnih agregata na vodnom zemljištu na teritoriji Grada Beograda.
+
+II DOZVOLA
+
+Član 2
+Postavljanje objekta vrši se na osnovu odobrenja nadležnog organa Gradske uprave i republičkog organa za vodoprivredu.
+Uz zahtev prilaže se: tehnička dokumentacija, Plan upravljanja otpadom i Plan zaštite životne sredine.
+
+III USLOVI
+
+Član 3
+Objekat mora ispunjavati ekološke uslove:
+1. imati nepropusne površine za sprečavanje curenja u tlo;
+2. sistem za prečišćavanje otpadnih voda;
+3. ograđen prostor da bi se sprečilo rasipanje materijala.
+
+IV UKLANJANJE
+
+Član 4
+Po isteku dozvole ili prestanku delatnosti vlasnik je dužan da ukloni objekat i sanira lokaciju u propisanom roku.
+
+V NADZOR
+
+Član 5
+Komunalna milicija i inspekcija za zaštitu životne sredine vrše nadzor.
+
+Član 6
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:64, tip:'odluka', naziv:'Odluka o načinu kontrole nivoa buke iz ugostiteljskih objekata na teritoriji grada Beograda', broj:'Sl. list grada Beograda, br. 4/22', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom propisuje se postupak merenja i kontrole nivoa buke iz ugostiteljskih objekata koji sprovodi komunalna milicija na teritoriji Grada Beograda.
+
+II MERENJE BUKE
+
+Član 2
+Komunalni milicionar ovlašćen je da meri nivo buke iz ugostiteljskih objekata pomoću propisanog merno-tehničkog uređaja (sonometra).
+Merenje se vrši u skladu sa standardima propisanim zakonom o zaštiti od buke.
+
+Član 3
+Granične vrednosti buke:
+- u stambenim zonama noću (22:00—07:00): 45 dB(A);
+- u stambenim zonama danju (07:00—22:00): 55 dB(A);
+- u mešovitim zonama noću: 50 dB(A);
+- u mešovitim zonama danju: 60 dB(A).
+
+III POSTUPAK
+
+Član 4
+Kada komunalni milicionar utvrdi prekoračenje graničnih vrednosti buke:
+1. upozorava vlasnika objekta da smanji buku;
+2. ako se buka ne smanji, izdaje prekršajni nalog;
+3. može narediti zatvaranje objekta do otklanjanja prekoračenja.
+
+IV DOKUMENTOVANJE
+
+Član 5
+Komunalni milicionar sastavlja zapisnik o merenju sa sledećim podacima:
+- datum, vreme i mesto merenja;
+- izmerjeni nivoi buke;
+- primenjene mere;
+- identifikacija objekta i vlasnika.
+
+V KAZNE
+
+Član 6
+Novčanom kaznom od 100.000 do 500.000 dinara kazniće se pravno lice čiji objekat prekorači granične vrednosti buke.
+
+Član 7
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:65, tip:'odluka', naziv:'Odluka o zaštiti opštinskih puteva i ulica na teritoriji grada Beograda', broj:'Sl. list grada Beograda, br. 17/20', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom utvrđuju se mere zaštite opštinskih puteva, ulica i saobraćajne infrastrukture na teritoriji Grada Beograda.
+
+II ZABRANE
+
+Član 2
+Zabranjeno je:
+1. oštećivati kolovoz, trotoar i drugu saobraćajnu infrastrukturu;
+2. kopati ili izvoditi radove na putu bez odobrenja;
+3. zagađivati puteve motornim uljima, hemikalijama ili otpadom;
+4. postavljati prepreke i saobraćajne znake bez odobrenja;
+5. koristiti saobraćajnu površinu za odlaganje robe i materijala.
+
+III IZVOĐENJE RADOVA
+
+Član 3
+Izvođenje radova na putu i u zaštitnom pojasu puta vrši se na osnovu odobrenja nadležnog organa.
+Izvođač je dužan da po završetku radova sanira kolovoz i trotoar u prvobitno stanje.
+Rok za sanaciju je 30 dana od završetka radova.
+
+Član 4
+Izvođač koji ne sanira oštećenje u roku, sanacija se vrši o trošku izvođača putem komunalnog preduzeća.
+
+IV NADZOR
+
+Član 5
+Komunalna milicija vrši nadzor i može narediti hitnu sanaciju ako oštećenje ugrožava bezbednost saobraćaja.
+
+Član 6
+Novčanom kaznom od 100.000 do 1.000.000 dinara kazniće se pravno lice koje ošteti put ili izvodi radove bez odobrenja.
+
+Član 7
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+
+  { id:66, tip:'odluka', naziv:'Odluka o određivanju akustičkih zona na teritoriji grada Beograda', broj:'Sl. list grada Beograda, br. 2/22', sadrzaj:`I OSNOVNE ODREDBE
+
+Član 1
+Ovom odlukom utvrđuju se akustičke zone na teritoriji Grada Beograda i granične vrednosti buke po zonama.
+
+II AKUSTIČKE ZONE
+
+Član 2
+Na teritoriji Grada Beograda utvrđuju se sledeće akustičke zone:
+
+Zona 1 — Zona potpune tišine:
+Obuhvata bolnice, domove zdravlja, klinike, škole i vrtice.
+Granična vrednost buke: 40 dB(A) danju / 35 dB(A) noću.
+
+Zona 2 — Stambena zona:
+Obuhvata stambene blokove, parkove i rekreacione površine.
+Granična vrednost buke: 55 dB(A) danju / 45 dB(A) noću.
+
+Zona 3 — Mešovita zona:
+Obuhvata područja sa mešovitom stambeno-poslovnom namenom.
+Granična vrednost buke: 60 dB(A) danju / 50 dB(A) noću.
+
+Zona 4 — Poslovna zona:
+Obuhvata poslovne centre, trgovinske površine, ugostiteljske zone.
+Granična vrednost buke: 65 dB(A) danju / 55 dB(A) noću.
+
+Zona 5 — Industrijska zona:
+Obuhvata industrijska postrojenja i skladišta.
+Granična vrednost buke: 70 dB(A) danju / 60 dB(A) noću.
+
+III MERENJE I KONTROLA
+
+Član 3
+Merenje buke vrše ovlašćene organizacije i komunalna milicija pomoću propisanih instrumenata.
+Merenje se vrši na mestu prijema zvuka — na fasadi zgrade ili u prostoriji.
+
+IV NADZOR
+
+Član 4
+Komunalna milicija i inspekcija za zaštitu životne sredine vrše nadzor.
+Prekoračenje graničnih vrednosti buke sankcioniše se u skladu sa Zakonom o zaštiti od buke.
+
+Član 5
+Ova odluka stupa na snagu osmog dana od dana objavljivanja u Službenom listu Grada Beograda.` },
+];
+
+let filteredAkti = [...aktiData];
+
+function renderAkti(data) {
+  const el = document.getElementById('akti-list');
+  if (!data.length) {
+    el.innerHTML = '<div class="empty-state"><div class="e-icon">🔍</div>Nema rezultata pretrage.<br>Pokušajte drugu ključnu reč.</div>';
+    return;
+  }
+  const tipRedosled = { odluka: 1, zakon: 2, pravilnik: 3, uredba: 4 };
+  const sorted = [...data].sort((a, b) => (tipRedosled[a.tip] || 9) - (tipRedosled[b.tip] || 9));
+  const badgeClass = { zakon:'badge-zakon', odluka:'badge-odluka', pravilnik:'badge-pravilnik', uredba:'badge-uredba' };
+  const tipLabel   = { zakon:'Zakon', odluka:'Odluka', pravilnik:'Pravilnik', uredba:'Uredba' };
+  el.innerHTML = sorted.map(a => `
+    <div class="akt-card" onclick="openAkt(${a.id})">
+      <div class="akt-header">
+        <span class="akt-badge ${badgeClass[a.tip]}">${tipLabel[a.tip]}</span>
+        <span class="akt-title">${a.naziv}</span>
+      </div>
+      <div class="akt-meta">${a.broj}</div>
+    </div>
+  `).join('');
+}
+
+function filterAkti() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  filteredAkti = aktiData.filter(a =>
+    a.naziv.toLowerCase().includes(q) ||
+    a.sadrzaj.toLowerCase().includes(q) ||
+    a.tip.toLowerCase().includes(q) ||
+    a.broj.toLowerCase().includes(q)
+  );
+  renderAkti(filteredAkti);
+}
+
+// ===== PARAGRAF.RS DIREKTNI LINKOVI =====
+const paragrafLinks = {
+  1:  'https://www.paragraf.rs/propisi/zakon_o_komunalnoj_miliciji.html',
+  2:  'https://www.paragraf.rs/propisi/zakon_o_policiji.html',
+  3:  'https://www.paragraf.rs/propisi/zakon_o_zastiti_stanovnistva_od_izlozenosti_duvanskom_dimu.html',
+  4:  'https://www.paragraf.rs/propisi/zakon_o_zastiti_stanovnistva_od_zaraznih_bolesti.html',
+  5:  'https://www.paragraf.rs/propisi/zakon_o_zastiti_od_buke_u_zivotnoj_sredini.html',
+  6:  'https://www.paragraf.rs/propisi/zakon_o_javnom_redu_i_miru.html',
+  7:  'https://www.paragraf.rs/propisi/krivicni_zakonik.html',
+  8:  'https://www.paragraf.rs/propisi/zakonik_o_krivicnom_postupku.html',
+  9:  'https://www.paragraf.rs/propisi/zakon_o_prekrsajima.html',
+  10: 'https://www.paragraf.rs/propisi/zakon_o_slobodnom_pristupu_informacijama_od_javnog_znacaja.html',
+  11: 'https://www.paragraf.rs/propisi/zakon_o_zastiti_podataka_o_licnosti.html',
+  12: 'https://www.paragraf.rs/propisi/zakon_o_sprecavanju_nasilja_i_nedolicnog_ponasanja_na_sportskim_priredbama.html',
+  13: 'https://www.paragraf.rs/propisi/zakon_o_prevozu_putnika_u_drumskom_saobracaju.html',
+  14: 'https://www.paragraf.rs/propisi/zakon_o_bezbednosti_saobracaja_na_putevima.html',
+  15: 'https://www.paragraf.rs/propisi/zakon_o_opstem_upravnom_postupku.html',
+  16: 'https://www.paragraf.rs/propisi/zakon_o_izgledu_i_upotrebi_grba_zastave_i_himne_republike_srbije.html',
+  17: 'https://www.paragraf.rs/propisi/uredba_o_merama_za_sprecavanje_i_suzbijanje_zarazne_bolesti_covid-19.html',
+  18: 'https://www.paragraf.rs/propisi/pravilnik_o_nacinu_i_postupku_vrsenja_kontrole_komunalne_milicije.html',
+  19: 'https://www.paragraf.rs/propisi/pravilnik_o_sluzebenoj_legitimaciji_komunalnih_milicionara.html',
+  20: 'https://www.paragraf.rs/propisi/pravilnik_o_nacinu_utvrdivanja_psihofizicke_sposobnosti_komunalna_policija.html',
+  21: 'https://www.paragraf.rs/propisi/pravilnik_o_strucnom_osposobljavanju_komunalni_milicionari.html',
+  22: 'https://www.paragraf.rs/propisi/pravilnik_o_sadrzini_evidencija_komunalna_milicija.html',
+  23: 'https://www.paragraf.rs/propisi/pravilnik_o_nacinu_snimanja_na_javnom_mestu_komunalna_milicija.html',
+  24: 'https://www.paragraf.rs/propisi/pravilnik_o_ispitu_za_komunalnog_milicionara.html',
+  25: 'https://www.paragraf.rs/propisi/pravilnik_o_nacinu_obavljanja_pojedinih_policijskih_poslova.html',
+  26: 'https://www.paragraf.rs/propisi/pravilnik_o_policijskim_ovlascenjima.html',
+  27: 'https://www.paragraf.rs/propisi/pravilnik_o_nacinu_vrsenja_kontrole_i_neposrednog_regulisanja_saobracaja.html',
+  28: 'https://www.paragraf.rs/propisi/pravilnik_o_nacinu_drzanja_pasa_koji_mogu_predstavljati_opasnost.html',
+  29: 'https://www.paragraf.rs/propisi/pravilnik_o_radu_auto_taksi_prevoznika_aerodrom_nikola_tesla.html',
+  30: 'https://www.paragraf.rs/propisi/odluka_o_komunalnoj_miliciji-beograd.html',
+  31: 'https://www.paragraf.rs/propisi/odluka_o_komunalnom_redu-beograd.html',
+  32: 'https://www.paragraf.rs/propisi/odluka_o_odredjivanju_komunalnih_delatnosti-beograd.html',
+  33: 'https://www.paragraf.rs/propisi/odluka_o_uniformi_i_oznakama_komunalnih_milicionara-beograd.html',
+  34: 'https://www.paragraf.rs/propisi/odluka_o_boji_i_nacinu_oznacavanja_vozila_komunalne_milicije-beograd.html',
+  35: 'https://www.paragraf.rs/propisi/odluka_o_preciscavanju_i_distribuciji_vode-beograd.html',
+  36: 'https://www.paragraf.rs/propisi/odluka_o_odvodjenju_i_preciscavanju_atmosferskih_i_otpadnih_voda-beograd.html',
+  37: 'https://www.paragraf.rs/propisi/odluka_o_odrzavanju_cistace-beograd.html',
+  38: 'https://www.paragraf.rs/propisi/odluka_o_upravljanju_komunalnim_inertnim_i_neopasnim_otpadom-beograd.html',
+  39: 'https://www.paragraf.rs/propisi/odluka_o_uredjivanju_i_odrzavanju_parkova_zelenih_i_rekreacionih_povrsina-beograd.html',
+  40: 'https://www.paragraf.rs/propisi/odluka_o_upravljanju_grobljima_sahranjivanju_i_pogrebnoj_delatnosti-beograd.html',
+  41: 'https://www.paragraf.rs/propisi/odluka_o_drzanju_domacih_zivotinja_i_kucnih_ljubimaca-beograd.html',
+  42: 'https://www.paragraf.rs/propisi/odluka_o_oglasavanju-beograd.html',
+  43: 'https://www.paragraf.rs/propisi/odluka_o_javnim_parkiralistima-beograd.html',
+  44: 'https://www.paragraf.rs/propisi/odluka_o_postavljanju_privremenih_objekata-beograd.html',
+  45: 'https://www.paragraf.rs/propisi/odluka_o_postavljanju_tezgi_i_drugih_pokretnih_privremnih_objekata-beograd.html',
+  46: 'https://www.paragraf.rs/propisi/odluka_o_pijacama-beograd.html',
+  47: 'https://www.paragraf.rs/propisi/odluka_o_taksi_prevozu-beograd.html',
+  48: 'https://www.paragraf.rs/propisi/odluka_o_postavljanju_baste_ugostiteljskog_objekta-beograd.html',
+  49: 'https://www.paragraf.rs/propisi/odluka_o_radnom_vremenu_zanatstva_i_trgovine-beograd.html',
+  50: 'https://www.paragraf.rs/propisi/odluka_o_radnom_vremenu_ugostiteljskih_objekata-beograd.html',
+  51: 'https://www.paragraf.rs/propisi/odluka_o_javnom_linijskom_prevozu_putnika-beograd.html',
+  52: 'https://www.paragraf.rs/propisi/odluka_o_snabdevanju_toplotnom_energijom-beograd.html',
+  53: 'https://www.paragraf.rs/propisi/odluka_o_podizanju_i_odrzavanju_spomenika-beograd.html',
+  54: 'https://www.paragraf.rs/propisi/odluka_o_upotrebi_imena_grba_i_zastave_grada_beograda.html',
+  55: 'https://www.paragraf.rs/propisi/odluka_o_postavljanju_balon_hala_sportske_namene-beograd.html',
+  56: 'https://www.paragraf.rs/propisi/odluka_o_postavljanju_privremenih_objekata_menjacki_poslovi-beograd.html',
+  57: 'https://www.paragraf.rs/propisi/odluka_o_postavljanju_plutajucih_objekata-beograd.html',
+  58: 'https://www.paragraf.rs/propisi/odluka_o_obavljanju_delatnosti_zoohigijene-beograd.html',
+  59: 'https://www.paragraf.rs/propisi/odluka_o_ciscenju_grafita-beograd.html',
+  60: 'https://www.paragraf.rs/propisi/odluka_o_opstim_pravilima_kucnog_reda-beograd.html',
+  61: 'https://www.paragraf.rs/propisi/odluka_o_beogradskoj_tvrdavi_i_parku_kalemegdan.html',
+  62: 'https://www.paragraf.rs/propisi/odluka_o_postavljanju_sistema_javnih_bicikala-beograd.html',
+  63: 'https://www.paragraf.rs/propisi/odluka_o_postavljanju_objekta_za_deponovanje_recnih_agregata-beograd.html',
+  64: 'https://www.paragraf.rs/propisi/odluka_o_kontroli_nivoa_buke_iz_ugostiteljskih_objekata-beograd.html',
+  65: 'https://www.paragraf.rs/propisi/odluka_o_zastiti_opstinskih_puteva_i_ulica-beograd.html',
+  66: 'https://www.paragraf.rs/propisi/odluka_o_odredjivanju_akustickih_zona-beograd.html',
+};
+
+function getParagrafUrl(akt) {
+  return paragrafLinks[akt.id] || `https://www.paragraf.rs/propisi_frames/trazi.php?q=${encodeURIComponent(akt.naziv)}`;
+}
+
+function formatAktText(text) {
+  return text.split('\n').map(line => {
+    const l = line.trim();
+    if (!l) return '<br>';
+    if (/^[IVXLC]+\s+[A-ZŠĐČĆŽ]/.test(l) || /^[A-ZŠĐČĆŽ\s]{6,}$/.test(l)) {
+      return `<div style="font-weight:800;color:#0d2240;margin:14px 0 4px;font-size:0.85rem;letter-spacing:1px;border-bottom:2px solid #c8a84b;padding-bottom:4px;">${l}</div>`;
+    }
+    if (/^Član\s+\d+/.test(l)) {
+      return `<div style="font-weight:700;color:#1a4a8a;margin-top:12px;margin-bottom:2px;">${l}</div>`;
+    }
+    if (/^\d+\.\s/.test(l) || /^-\s/.test(l) || /^•\s/.test(l)) {
+      return `<div style="padding-left:14px;color:#2a3a4a;">${l}</div>`;
+    }
+    return `<div style="color:#2a3a4a;line-height:1.6;">${l}</div>`;
+  }).join('');
+}
+
+function openAkt(id) {
+  currentAkt = aktiData.find(a => a.id === id);
+  if (!currentAkt) return;
+  document.getElementById('modal-title').textContent = currentAkt.naziv;
+  document.getElementById('modal-body').innerHTML = formatAktText(currentAkt.broj + '\n\n' + currentAkt.sadrzaj);
+
+  const link = document.getElementById('modal-official-link');
+  link.href = getParagrafUrl(currentAkt);
+  link.innerHTML = '📖 Otvori kompletan tekst na Paragraf Lex';
+  link.style.background = 'linear-gradient(135deg, #c8a84b, #a07830)';
+  link.style.color = '#0d2240';
+
+  document.getElementById('modal-bg').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal-bg'))
+    document.getElementById('modal-bg').classList.remove('open');
+}
+
+function shareAkt(via) {
+  if (!currentAkt) return;
+  const text = `${currentAkt.naziv}\n${currentAkt.broj}\n\n${currentAkt.sadrzaj}`;
+  if (via === 'viber') {
+    window.open('viber://forward?text=' + encodeURIComponent(text));
+  } else {
+    window.open('mailto:?subject=' + encodeURIComponent(currentAkt.naziv) + '&body=' + encodeURIComponent(text));
+  }
+}
+
+// ===== PODEŠAVANJA =====
+function updateSettings() {
+  document.getElementById('doc-count').textContent = docs.length + ' doc.';
+}
+
+function clearAll() {
+  if (!confirm('Obrisati sve dokumente? Ova akcija ne može biti poništena.')) return;
+  docs = [];
+  localStorage.setItem('bk_docs', JSON.stringify(docs));
+  showToast('🗑️ Svi dokumenti obrisani');
+  updateSettings();
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== UVOZ WORD FAJLA =====
+function importWord(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  // Reset input so same file can be re-imported
+  event.target.value = '';
+
+  const fileName = file.name.replace(/\.(doc|docx)$/i, '');
+  showToast('⏳ Učitavanje fajla...');
+
+  // Use mammoth if available, else fallback
+  if (typeof mammoth !== 'undefined') {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      mammoth.convertToHtml({ arrayBuffer: e.target.result })
+        .then(function(result) {
+          openImportedDoc(fileName, result.value);
+        })
+        .catch(function() {
+          showToast('❌ Greška pri čitanju fajla');
+        });
+    };
+    reader.readAsArrayBuffer(file);
+  } else {
+    // Fallback: read as text for .doc files
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      // Try to extract readable text from binary
+      const raw = e.target.result;
+      let text = '';
+      if (typeof raw === 'string') {
+        // Strip non-printable characters, keep Serbian chars
+        text = raw.replace(/[^\x20-\x7E\u00C0-\u024F\u0400-\u04FF\n\r\t]/g, ' ')
+                  .replace(/\s{3,}/g, '\n')
+                  .trim();
+      }
+      if (text.length > 20) {
+        openImportedDoc(fileName, '<p>' + text.replace(/\n/g, '</p><p>') + '</p>');
+      } else {
+        showToast('⚠️ Fajl nije čitljiv. Koristite .docx format.');
+      }
+    };
+    reader.readAsBinaryString(file);
+  }
+}
+
+function openImportedDoc(title, htmlContent) {
+  currentDocId = null;
+  document.getElementById('doc-title').value = title;
+  document.getElementById('doc-editor').innerHTML = htmlContent || '<p></p>';
+  document.getElementById('view-list').style.display = 'none';
+  document.getElementById('view-editor').style.display = 'flex';
+  showToast('✅ Fajl uspešno učitan!');
+}
+
+// ===== INIT =====
+renderDocs();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+</body>
+</html>
